@@ -6,7 +6,7 @@ Site web vitrine pour TECHDIFRIK, une entreprise IT basée en Côte d'Ivoire sp�
 
 ## Stack technique
 
-- **Framework**: Next.js 15 (App Router)
+- **Framework**: Next.js 16 (App Router)
 - **Langage**: TypeScript
 - **Styling**: Tailwind CSS 4
 - **Animations**: Framer Motion
