@@ -5,6 +5,7 @@ import { ArrowRight, Zap, Shield, TrendingUp, Code, Server, Cloud } from "lucide
 import { Button } from "@/components/ui/button"
 import { motion } from "framer-motion"
 import { useEffect, useState } from "react"
+import { GridBackground } from "@/components/ui/grid-background"
 
 const techWords = ["Digitaliser", "Innover", "Transformer", "Optimiser", "Automatiser"]
 
@@ -40,12 +41,7 @@ export function Hero() {
   return (
     <section className="relative min-h-[90vh] flex items-center overflow-hidden bg-[#0a1628]">
       {/* Animated grid background */}
-      <div className="absolute inset-0 opacity-20">
-        <div className="absolute inset-0" style={{
-          backgroundImage: `linear-gradient(#155A36 1px, transparent 1px), linear-gradient(90deg, #155A36 1px, transparent 1px)`,
-          backgroundSize: '50px 50px'
-        }} />
-      </div>
+      <GridBackground />
 
       {/* Floating tech elements */}
       <div className="absolute inset-0 overflow-hidden">
@@ -108,7 +104,7 @@ export function Hero() {
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#FF6B00] opacity-75"></span>
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-[#FF6B00]"></span>
               </span>
-              <span className="text-[#155A36] text-sm font-medium">Leader de la transformation digitale</span>
+              <span className="text-white text-sm font-medium">Leader de la transformation digitale</span>
             </motion.div>
 
             {/* Main heading */}
@@ -146,7 +142,7 @@ export function Hero() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.6 }}
-              className="text-lg text-gray-400 max-w-xl"
+              className="text-lg text-gray-400 max-w-xl text-justify"
             >
               Solutions informatiques sur mesure, digitalisation des processus et accompagnement technologique pour propulser votre entreprise vers le futur.
             </motion.p>
@@ -222,7 +218,7 @@ export function Hero() {
                   <div className="w-3 h-3 rounded-full bg-red-500" />
                   <div className="w-3 h-3 rounded-full bg-yellow-500" />
                   <div className="w-3 h-3 rounded-full bg-green-500" />
-                  <span className="ml-4 text-gray-500 text-sm font-mono">techdigfrik.solutions</span>
+                  <span className="ml-4 text-gray-500 text-sm font-mono">techdifrik.solutions</span>
                 </div>
 
                 {/* Stats grid */}
@@ -232,7 +228,7 @@ export function Hero() {
                     className="bg-[#155A36]/10 border border-[#155A36]/30 rounded-xl p-4"
                   >
                     <TrendingUp className="h-6 w-6 text-[#155A36] mb-2" />
-                    <p className="text-2xl font-bold text-white">500+</p>
+                    <p className="text-2xl font-bold text-white">25</p>
                     <p className="text-gray-500 text-sm">Entreprises digitalisées</p>
                   </motion.div>
                   <motion.div
@@ -256,7 +252,7 @@ export function Hero() {
                     <span className="text-blue-400">solution</span>{" "}
                     <span className="text-white">=</span>{" "}
                     <span className="text-yellow-400">await</span>{" "}
-                    <span className="text-green-400">TechDifrik</span>
+                    <span className="text-green-400">TECHDIFRIK</span>
                     <span className="text-white">.</span>
                     <span className="text-blue-300">transform</span>
                     <span className="text-white">(</span>
@@ -269,7 +265,7 @@ export function Hero() {
                     transition={{ delay: 1.5 }}
                     className="mt-2"
                   >
-                    <span className="text-gray-500">// Résultat: succès garanti 🚀</span>
+                    <span className="text-gray-500">{"// Résultat: succès garanti 🚀"}</span>
                   </motion.div>
                 </div>
 
@@ -296,23 +292,6 @@ export function Hero() {
             </div>
           </motion.div>
         </div>
-
-        {/* Bottom trust indicators */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 1.2 }}
-          className="mt-16 pt-8 border-t border-white/10"
-        >
-          <p className="text-gray-500 text-sm text-center mb-6">Ils nous font confiance</p>
-          <div className="flex flex-wrap justify-center items-center gap-8 opacity-50">
-            {["Entreprise 1", "Entreprise 2", "Entreprise 3", "Entreprise 4"].map((company, i) => (
-              <div key={i} className="text-gray-400 font-semibold text-lg">
-                {company}
-              </div>
-            ))}
-          </div>
-        </motion.div>
       </div>
     </section>
   )

@@ -1,8 +1,9 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
 import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
+import { MotionProvider } from "@/components/providers/motion-provider";
 import { siteConfig } from "@/lib/constants";
 
 const inter = Inter({
@@ -10,14 +11,17 @@ const inter = Inter({
   variable: "--font-inter",
 });
 
+const OG_IMAGE = "/images/og-image.png";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(siteConfig.url),
   title: {
-    default: siteConfig.name,
+    default: `${siteConfig.name} — Transformation digitale en Côte d'Ivoire`,
     template: `%s | ${siteConfig.name}`,
   },
   description: siteConfig.description,
   keywords: [
-    "TechDigFrik",
+    "TECHDIFRIK",
     "solutions digitales",
     "Côte d'Ivoire",
     "CertifFNE",
@@ -31,6 +35,9 @@ export const metadata: Metadata = {
   ],
   authors: [{ name: siteConfig.name }],
   creator: siteConfig.name,
+  applicationName: siteConfig.name,
+  formatDetection: { telephone: true, email: true, address: true },
+  alternates: { canonical: siteConfig.url },
   openGraph: {
     type: "website",
     locale: "fr_CI",
@@ -38,12 +45,70 @@ export const metadata: Metadata = {
     title: siteConfig.name,
     description: siteConfig.description,
     siteName: siteConfig.name,
+    images: [{ url: OG_IMAGE, width: 1200, height: 630, alt: siteConfig.name }],
   },
   twitter: {
     card: "summary_large_image",
     title: siteConfig.name,
     description: siteConfig.description,
+    images: [OG_IMAGE],
   },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: { index: true, follow: true, "max-image-preview": "large" },
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#0a1628",
+  width: "device-width",
+  initialScale: 1,
+};
+
+const organizationLd = {
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  name: siteConfig.name,
+  url: siteConfig.url,
+  logo: `${siteConfig.url}/images/logo_techdifrik.png`,
+  description: siteConfig.description,
+  email: siteConfig.contact.email,
+  telephone: siteConfig.contact.phone,
+  address: {
+    "@type": "PostalAddress",
+    streetAddress: "Cocody Riviera Palmeraie, Rue Ministre",
+    addressLocality: "Abidjan",
+    addressCountry: "CI",
+  },
+  sameAs: [siteConfig.social.linkedin, siteConfig.social.twitter, siteConfig.social.facebook],
+};
+
+const localBusinessLd = {
+  "@context": "https://schema.org",
+  "@type": "LocalBusiness",
+  "@id": `${siteConfig.url}#localbusiness`,
+  name: siteConfig.name,
+  image: `${siteConfig.url}/images/logo_techdifrik.png`,
+  url: siteConfig.url,
+  telephone: siteConfig.contact.phone,
+  email: siteConfig.contact.email,
+  priceRange: "$$",
+  address: {
+    "@type": "PostalAddress",
+    streetAddress: "Cocody Riviera Palmeraie, Rue Ministre",
+    addressLocality: "Abidjan",
+    addressCountry: "CI",
+  },
+  areaServed: { "@type": "Country", name: "Côte d'Ivoire" },
+  openingHoursSpecification: [
+    {
+      "@type": "OpeningHoursSpecification",
+      dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+      opens: "08:00",
+      closes: "18:00",
+    },
+  ],
 };
 
 export default function RootLayout({
@@ -54,11 +119,21 @@ export default function RootLayout({
   return (
     <html lang="fr">
       <body className={`${inter.variable} font-sans antialiased`}>
-        <div className="relative flex min-h-screen flex-col">
-          <Header />
-          <main className="flex-1">{children}</main>
-          <Footer />
-        </div>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationLd) }}
+        />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusinessLd) }}
+        />
+        <MotionProvider>
+          <div className="relative flex min-h-screen flex-col">
+            <Header />
+            <main className="flex-1">{children}</main>
+            <Footer />
+          </div>
+        </MotionProvider>
       </body>
     </html>
   );

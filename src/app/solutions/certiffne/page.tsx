@@ -3,7 +3,6 @@
 import Link from "next/link"
 import {
   ArrowRight,
-  CheckCircle,
   Shield,
   Zap,
   RefreshCw,
@@ -20,6 +19,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
 import { motion } from "framer-motion"
 import { siteConfig } from "@/lib/constants"
+import { GridBackground } from "@/components/ui/grid-background"
 
 const features = [
   {
@@ -105,12 +105,7 @@ export default function CertifFNEPage() {
     <div className="min-h-screen">
       {/* Hero Section */}
       <section className="relative overflow-hidden bg-[#0a1628] py-20 md:py-32">
-        <div className="absolute inset-0 opacity-20">
-          <div className="absolute inset-0" style={{
-            backgroundImage: `linear-gradient(#155A36 1px, transparent 1px), linear-gradient(90deg, #155A36 1px, transparent 1px)`,
-            backgroundSize: '50px 50px'
-          }} />
-        </div>
+        <GridBackground />
 
         {/* Gradient orbs */}
         <div className="absolute top-20 right-20 w-96 h-96 bg-[#155A36] rounded-full filter blur-[120px] opacity-20" />
@@ -144,7 +139,7 @@ export default function CertifFNEPage() {
                     <ArrowRight className="ml-2 h-4 w-4" />
                   </Link>
                 </Button>
-                <Button size="lg" variant="outline" className="border-white text-white hover:bg-white hover:text-[#0a1628]" asChild>
+                <Button size="lg" variant="outline" className="border-white bg-transparent text-white hover:bg-white hover:text-[#0a1628]" asChild>
                   <Link href="#video">
                     <Play className="mr-2 h-4 w-4" />
                     Voir la vidéo
@@ -182,31 +177,20 @@ export default function CertifFNEPage() {
             className="max-w-4xl mx-auto"
           >
             <div className="relative aspect-video bg-gradient-to-br from-[#0a1628] to-[#155A36] rounded-2xl overflow-hidden border-4 border-[#155A36]/30 shadow-2xl">
-              {/* Placeholder pour la vidéo - Remplacez par votre iframe YouTube/Vimeo */}
-              <div className="absolute inset-0 flex flex-col items-center justify-center text-white">
-                <div className="h-20 w-20 rounded-full bg-[#FF6B00] flex items-center justify-center mb-6 cursor-pointer hover:scale-110 transition-transform duration-300 shadow-lg">
-                  <Play className="h-10 w-10 text-white ml-1" />
-                </div>
-                <p className="text-xl font-semibold mb-2">Vidéo de présentation CertifFNE</p>
-                <p className="text-gray-400 text-sm">Cliquez pour lancer la vidéo</p>
-              </div>
-
-              {/* Décommentez et remplacez VIDEO_ID par l'ID de votre vidéo YouTube */}
-              {/*
-              <iframe
-                className="absolute inset-0 w-full h-full"
-                src="https://www.youtube.com/embed/VIDEO_ID"
-                title="Présentation CertifFNE"
-                frameBorder="0"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                allowFullScreen
-              />
-              */}
+              <video
+                src="/videos/video_certiffne.mp4"
+                className="absolute inset-0 w-full h-full object-contain bg-[#0a1628]"
+                controls
+                playsInline
+                preload="metadata"
+              >
+                Votre navigateur ne prend pas en charge la lecture vidéo.
+              </video>
             </div>
 
             <div className="grid grid-cols-3 gap-4 mt-8">
               {[
-                { label: "Durée", value: "3 min" },
+                { label: "Durée", value: "1 min 16" },
                 { label: "Certification", value: "100% DGI" },
                 { label: "Intégration", value: "Tous logiciels" }
               ].map((item) => (
@@ -419,7 +403,7 @@ export default function CertifFNEPage() {
                     <ArrowRight className="ml-2 h-4 w-4" />
                   </Link>
                 </Button>
-                <Button size="lg" variant="outline" className="border-white text-white hover:bg-white hover:text-[#155A36]" asChild>
+                <Button size="lg" variant="outline" className="border-white bg-transparent text-white hover:bg-white hover:text-[#155A36]" asChild>
                   <a href={`tel:${siteConfig.contact.phone.replace(/\s/g, '')}`}>
                     <Phone className="mr-2 h-4 w-4" />
                     Parler à un expert

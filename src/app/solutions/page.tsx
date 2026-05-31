@@ -5,10 +5,10 @@ import {
   ArrowRight,
   CheckCircle,
   FileCheck,
-  MonitorSmartphone,
   ShoppingCart,
   Building2,
   Truck,
+  Bird,
   GraduationCap,
   Stethoscope,
   Phone
@@ -17,6 +17,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { motion } from "framer-motion"
 import { siteConfig } from "@/lib/constants"
+import { GridBackground } from "@/components/ui/grid-background"
 
 const solutions = [
   {
@@ -31,49 +32,38 @@ const solutions = [
       "Tableau de bord de suivi en temps réel"
     ],
     color: "bg-[#155A36]",
-    href: "/solutions/certiffne"
+    href: "/solutions/certiffne",
+    badge: "Populaire" as const
   },
   {
-    id: "erp",
-    icon: Building2,
-    title: "ERP sur mesure",
-    description: "Système de gestion intégré adapté aux besoins spécifiques de votre entreprise",
+    id: "logafrik",
+    icon: Truck,
+    title: "LOGAFRIK",
+    description: "Logiciel de gestion de transport et de fret conçu pour les opérateurs de camions et conteneurs",
     features: [
-      "Gestion commerciale complète",
-      "Comptabilité intégrée",
-      "Gestion des stocks",
-      "Reporting avancé"
+      "Suivi en temps réel des camions et conteneurs",
+      "Gestion des chauffeurs, missions et tournées",
+      "Bons de livraison et documents de transport numérisés",
+      "Facturation et reporting de flotte"
     ],
     color: "bg-[#FF6B00]",
-    href: "/contact"
+    href: "/solutions/logafrik",
+    badge: "Produit TECHDIFRIK" as const
   },
   {
-    id: "ecommerce",
-    icon: ShoppingCart,
-    title: "E-commerce",
-    description: "Plateforme de vente en ligne performante et sécurisée",
+    id: "gestavi",
+    icon: Bird,
+    title: "GESTAVI",
+    description: "Logiciel de gestion complet pour fermes avicoles : élevage, production et performance",
     features: [
-      "Boutique en ligne personnalisée",
-      "Paiement mobile (Orange Money, MTN, Wave)",
-      "Gestion des commandes",
-      "Application mobile incluse"
+      "Suivi des cycles d'élevage et lots de volailles",
+      "Gestion de l'alimentation et du stock",
+      "Suivi sanitaire et plan de vaccination",
+      "Production, mortalité et reporting de rentabilité"
     ],
-    color: "bg-purple-600",
-    href: "/contact"
-  },
-  {
-    id: "mobile",
-    icon: MonitorSmartphone,
-    title: "Applications mobiles",
-    description: "Développement d'applications iOS et Android sur mesure",
-    features: [
-      "Applications natives et hybrides",
-      "Design UX/UI moderne",
-      "Intégration API",
-      "Maintenance et support"
-    ],
-    color: "bg-blue-600",
-    href: "/contact"
+    color: "bg-amber-600",
+    href: "/solutions/gestavi",
+    badge: "Produit TECHDIFRIK" as const
   }
 ]
 
@@ -110,12 +100,7 @@ export default function SolutionsPage() {
     <div className="min-h-screen">
       {/* Hero Section */}
       <section className="relative overflow-hidden bg-[#0a1628] py-20 md:py-32">
-        <div className="absolute inset-0 opacity-20">
-          <div className="absolute inset-0" style={{
-            backgroundImage: `linear-gradient(#155A36 1px, transparent 1px), linear-gradient(90deg, #155A36 1px, transparent 1px)`,
-            backgroundSize: '50px 50px'
-          }} />
-        </div>
+        <GridBackground />
 
         <div className="container mx-auto px-4 relative z-10">
           <div className="max-w-3xl mx-auto text-center space-y-6">
@@ -129,8 +114,11 @@ export default function SolutionsPage() {
               </h1>
 
               <p className="mt-6 text-lg text-gray-400 md:text-xl">
-                Des solutions technologiques innovantes et adaptées aux besoins
-                des entreprises africaines pour accélérer leur croissance.
+                Nos produits logiciels développés en interne pour répondre aux enjeux
+                concrets des entreprises africaines. Pour des projets sur mesure,{" "}
+                <Link href="/services" className="text-[#FF6B00] hover:underline">
+                  découvrez nos services
+                </Link>.
               </p>
             </motion.div>
           </div>
@@ -140,7 +128,7 @@ export default function SolutionsPage() {
       {/* Solutions Grid */}
       <section className="py-20 bg-gray-50">
         <div className="container mx-auto px-4">
-          <div className="grid gap-8 md:grid-cols-2">
+          <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
             {solutions.map((solution, index) => (
               <motion.div
                 key={solution.id}
@@ -149,15 +137,21 @@ export default function SolutionsPage() {
                 viewport={{ once: true }}
                 transition={{ duration: 0.5, delay: index * 0.1 }}
               >
-                <Card className="h-full hover:shadow-xl transition-all duration-300 border-2 hover:border-[#155A36]/50 overflow-hidden">
+                <Card id={solution.id} className="h-full hover:shadow-xl transition-all duration-300 border-2 hover:border-[#155A36]/50 overflow-hidden scroll-mt-24">
                   <CardHeader className="pb-4">
-                    <div className="flex items-start justify-between">
-                      <div className={`h-14 w-14 rounded-xl ${solution.color} flex items-center justify-center mb-4`}>
+                    <div className="flex items-start justify-between gap-3">
+                      <div className={`h-14 w-14 rounded-xl ${solution.color} flex items-center justify-center mb-4 shrink-0`}>
                         <solution.icon className="h-7 w-7 text-white" />
                       </div>
-                      {solution.id === "certiffne" && (
-                        <span className="bg-[#FF6B00] text-white text-xs font-semibold px-3 py-1 rounded-full">
-                          Populaire
+                      {solution.badge && (
+                        <span
+                          className={`text-xs font-semibold px-3 py-1 rounded-full whitespace-nowrap ${
+                            solution.badge === "Populaire"
+                              ? "bg-[#FF6B00] text-white"
+                              : "bg-[#155A36]/10 text-[#155A36] border border-[#155A36]/20"
+                          }`}
+                        >
+                          {solution.badge}
                         </span>
                       )}
                     </div>
@@ -198,10 +192,10 @@ export default function SolutionsPage() {
             className="text-center space-y-4 mb-12"
           >
             <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
-              Secteurs d'activité
+              Secteurs d&apos;activité
             </h2>
             <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-              Nos solutions s'adaptent à tous les secteurs d'activité
+              Nos solutions s&apos;adaptent à tous les secteurs d&apos;activité
             </p>
           </motion.div>
 
@@ -237,20 +231,20 @@ export default function SolutionsPage() {
             className="text-center space-y-6"
           >
             <h2 className="text-3xl font-bold tracking-tight sm:text-4xl text-white">
-              Besoin d'une solution personnalisée ?
+              Vous avez un projet sur mesure ?
             </h2>
             <p className="text-lg text-gray-400 max-w-2xl mx-auto">
-              Notre équipe d'experts est à votre écoute pour concevoir
-              la solution adaptée à vos besoins spécifiques.
+              Au-delà de nos produits, nous concevons aussi des solutions logicielles
+              personnalisées : ERP, e-commerce, applications mobiles et plus encore.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Button size="lg" className="bg-[#FF6B00] hover:bg-[#FF6B00]/90" asChild>
-                <Link href="/contact">
-                  Demander un devis
+                <Link href="/services">
+                  Découvrir nos services
                   <ArrowRight className="ml-2 h-4 w-4" />
                 </Link>
               </Button>
-              <Button size="lg" variant="outline" className="border-white text-white hover:bg-white hover:text-[#0a1628]" asChild>
+              <Button size="lg" variant="outline" className="border-white bg-transparent text-white hover:bg-white hover:text-[#0a1628]" asChild>
                 <a href={`tel:${siteConfig.contact.phone.replace(/\s/g, '')}`}>
                   <Phone className="mr-2 h-4 w-4" />
                   Parler à un expert

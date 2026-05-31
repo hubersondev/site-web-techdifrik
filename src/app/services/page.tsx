@@ -1,157 +1,20 @@
-"use client"
+﻿"use client"
 
 import Link from "next/link"
-import {
-  ArrowRight,
-  CheckCircle,
-  Code,
-  Cloud,
-  Shield,
-  Monitor,
-  BarChart3,
-  Wrench,
-  Radio,
-  Smartphone,
-  GraduationCap,
-  Phone,
-  Sparkles
-} from "lucide-react"
+import Image from "next/image"
+import { ArrowRight, CheckCircle, Sparkles, MapPin, Zap, Rocket, Handshake } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { motion } from "framer-motion"
-import { siteConfig } from "@/lib/constants"
-
-const services = [
-  {
-    id: "developpement",
-    icon: Code,
-    title: "Développement de solutions logicielles sur mesure",
-    description: "Conception et développement d'applications personnalisées répondant parfaitement à vos besoins métier spécifiques.",
-    features: [
-      "Analyse des besoins et cahier des charges",
-      "Architecture logicielle robuste",
-      "Développement agile et itératif",
-      "Tests et assurance qualité"
-    ],
-    color: "from-blue-500 to-blue-600"
-  },
-  {
-    id: "cloud",
-    icon: Cloud,
-    title: "Services Cloud et hébergement sécurisé",
-    description: "Solutions d'hébergement cloud performantes et sécurisées pour vos applications et données critiques.",
-    features: [
-      "Migration vers le cloud",
-      "Hébergement haute disponibilité",
-      "Sauvegarde et récupération",
-      "Optimisation des coûts cloud"
-    ],
-    color: "from-cyan-500 to-cyan-600"
-  },
-  {
-    id: "cybersecurite",
-    icon: Shield,
-    title: "Cybersécurité & protection des données",
-    description: "Protection complète de votre infrastructure et de vos données contre les menaces informatiques.",
-    features: [
-      "Audit de sécurité",
-      "Protection contre les cyberattaques",
-      "Conformité RGPD",
-      "Formation à la sécurité"
-    ],
-    color: "from-red-500 to-red-600"
-  },
-  {
-    id: "integration",
-    icon: Monitor,
-    title: "Intégration de systèmes & ERP",
-    description: "Intégration harmonieuse de vos différents systèmes pour une gestion unifiée de votre entreprise.",
-    features: [
-      "Intégration ERP (SAP, Odoo, etc.)",
-      "Connecteurs et API",
-      "Automatisation des processus",
-      "Migration de données"
-    ],
-    color: "from-purple-500 to-purple-600"
-  },
-  {
-    id: "bi-analytics",
-    icon: BarChart3,
-    title: "Business Intelligence & Data Analytics",
-    description: "Transformez vos données en insights stratégiques pour prendre des décisions éclairées.",
-    features: [
-      "Tableaux de bord interactifs",
-      "Analyse prédictive",
-      "Reporting automatisé",
-      "Data visualisation"
-    ],
-    color: "from-amber-500 to-amber-600"
-  },
-  {
-    id: "maintenance",
-    icon: Wrench,
-    title: "Maintenance informatique & support technique",
-    description: "Support technique réactif et maintenance préventive pour garantir la continuité de vos opérations.",
-    features: [
-      "Support 24/7",
-      "Maintenance préventive",
-      "Gestion de parc informatique",
-      "Assistance utilisateurs"
-    ],
-    color: "from-gray-500 to-gray-600"
-  },
-  {
-    id: "conseil",
-    icon: Radio,
-    title: "Conseil en transformation digitale",
-    description: "Accompagnement stratégique pour réussir votre transformation numérique et rester compétitif.",
-    features: [
-      "Audit digital",
-      "Stratégie de transformation",
-      "Conduite du changement",
-      "Roadmap technologique"
-    ],
-    color: "from-[#155A36] to-green-600"
-  },
-  {
-    id: "apps",
-    icon: Smartphone,
-    title: "Développement d'applications web & mobiles",
-    description: "Applications web et mobiles modernes, performantes et adaptées à tous les appareils.",
-    features: [
-      "Applications iOS & Android",
-      "Progressive Web Apps (PWA)",
-      "Design responsive",
-      "Expérience utilisateur optimisée"
-    ],
-    color: "from-[#FF6B00] to-orange-600"
-  },
-  {
-    id: "formation",
-    icon: GraduationCap,
-    title: "Formations professionnelles IT & accompagnement digital",
-    description: "Programmes de formation sur mesure pour développer les compétences digitales de vos équipes.",
-    features: [
-      "Formations personnalisées",
-      "Ateliers pratiques",
-      "Certification professionnelle",
-      "Suivi post-formation"
-    ],
-    color: "from-indigo-500 to-indigo-600"
-  }
-]
+import { GridBackground } from "@/components/ui/grid-background"
+import { services } from "@/lib/services"
 
 export default function ServicesPage() {
   return (
     <div className="min-h-screen">
       {/* Hero Section */}
       <section className="relative overflow-hidden bg-[#0a1628] py-20 md:py-32">
-        <div className="absolute inset-0 opacity-20">
-          <div className="absolute inset-0" style={{
-            backgroundImage: `linear-gradient(#155A36 1px, transparent 1px), linear-gradient(90deg, #155A36 1px, transparent 1px)`,
-            backgroundSize: '50px 50px'
-          }} />
-        </div>
+        <GridBackground />
 
         {/* Gradient orbs */}
         <div className="absolute top-20 right-20 w-96 h-96 bg-[#155A36] rounded-full filter blur-[120px] opacity-20" />
@@ -194,11 +57,29 @@ export default function ServicesPage() {
                 viewport={{ once: true }}
                 transition={{ duration: 0.5, delay: index * 0.1 }}
               >
-                <Card className="h-full hover:shadow-xl transition-all duration-300 border-2 hover:border-[#155A36]/50 group overflow-hidden">
-                  <CardHeader className="pb-4">
-                    <div className={`h-14 w-14 rounded-xl bg-gradient-to-br ${service.color} flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-300`}>
-                      <service.icon className="h-7 w-7 text-white" />
+                <Card className="h-full hover:shadow-xl transition-all duration-300 border-2 hover:border-[#155A36]/50 group overflow-hidden pt-0">
+                  {/* Bannière illustrative */}
+                  <div className="relative h-56 w-full overflow-hidden">
+                    {service.image ? (
+                      <Image
+                        src={service.image}
+                        alt={service.title}
+                        fill
+                        sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                        priority={index < 6}
+                        className="object-cover transition-transform duration-500 group-hover:scale-110"
+                      />
+                    ) : (
+                      <div className={`h-full w-full bg-gradient-to-br ${service.color} transition-transform duration-500 group-hover:scale-110`} />
+                    )}
+                    {/* Dégradé pour la lisibilité de l'icône */}
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
+                    {/* Icône en superposition */}
+                    <div className={`absolute bottom-3 left-4 h-14 w-14 rounded-xl bg-gradient-to-br ${service.color} flex items-center justify-center shadow-lg ring-4 ring-white/90 transition-all duration-300 group-hover:scale-110 group-hover:-rotate-6 group-hover:shadow-xl`}>
+                      <service.icon className="h-7 w-7 text-white transition-transform duration-300 group-hover:scale-110" />
                     </div>
+                  </div>
+                  <CardHeader className="pb-4">
                     <CardTitle className="text-xl group-hover:text-[#155A36] transition-colors">
                       {service.title}
                     </CardTitle>
@@ -234,32 +115,49 @@ export default function ServicesPage() {
             className="text-center space-y-4 mb-12"
           >
             <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
-              Pourquoi choisir TechDifrik ?
+              Pourquoi choisir TECHDIFRIK ?
             </h2>
             <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
               Notre expertise et notre engagement font la différence
             </p>
           </motion.div>
 
-          <div className="grid gap-8 md:grid-cols-4">
+          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4 max-w-6xl mx-auto">
             {[
-              { number: "500+", label: "Clients satisfaits" },
-              { number: "50+", label: "Experts IT" },
-              { number: "99.9%", label: "Disponibilité" },
-              { number: "24/7", label: "Support technique" }
-            ].map((stat, index) => (
+              {
+                icon: MapPin,
+                title: "Ancrage local",
+                description: "Une connaissance fine du marché ivoirien et de ses exigences réglementaires (DGI, FNE)"
+              },
+              {
+                icon: Zap,
+                title: "Agilité",
+                description: "Une équipe à taille humaine, des décisions rapides et zéro bureaucratie inutile"
+              },
+              {
+                icon: Rocket,
+                title: "Tech moderne",
+                description: "Stack récente, cloud-native et architectures évolutives, sans dette technique héritée"
+              },
+              {
+                icon: Handshake,
+                title: "Relation directe",
+                description: "Accès direct aux fondateurs et à l'équipe technique, sans intermédiaire commercial"
+              }
+            ].map((item, index) => (
               <motion.div
-                key={stat.label}
+                key={item.title}
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.5, delay: index * 0.1 }}
-                className="text-center"
+                className="group p-6 rounded-2xl border-2 border-gray-100 hover:border-[#155A36]/30 hover:shadow-lg transition-all bg-white"
               >
-                <div className="text-4xl md:text-5xl font-bold text-[#155A36] mb-2">
-                  {stat.number}
+                <div className="h-12 w-12 rounded-xl bg-[#155A36]/10 flex items-center justify-center mb-4 group-hover:bg-[#155A36] transition-colors">
+                  <item.icon className="h-6 w-6 text-[#155A36] group-hover:text-white transition-colors" />
                 </div>
-                <div className="text-muted-foreground">{stat.label}</div>
+                <h3 className="text-lg font-bold mb-2">{item.title}</h3>
+                <p className="text-sm text-muted-foreground leading-relaxed">{item.description}</p>
               </motion.div>
             ))}
           </div>
@@ -329,22 +227,16 @@ export default function ServicesPage() {
               <h2 className="text-3xl font-bold tracking-tight sm:text-4xl mb-4">
                 Prêt à démarrer votre projet ?
               </h2>
-              <p className="text-lg text-white/80 max-w-2xl mx-auto mb-8">
+              <p className="text-lg text-white/80 max-w-2xl mx-auto mb-8 text-justify">
                 Contactez-nous pour discuter de vos besoins et obtenir un devis personnalisé.
                 Notre équipe d'experts est à votre disposition.
               </p>
-              <div className="flex flex-col sm:flex-row gap-4 justify-center">
+              <div className="flex justify-center">
                 <Button size="lg" className="bg-[#FF6B00] hover:bg-[#FF6B00]/90" asChild>
                   <Link href="/contact">
                     Demander un devis gratuit
                     <ArrowRight className="ml-2 h-4 w-4" />
                   </Link>
-                </Button>
-                <Button size="lg" variant="outline" className="border-white text-white hover:bg-white hover:text-[#155A36]" asChild>
-                  <a href={`tel:${siteConfig.contact.phone.replace(/\s/g, '')}`}>
-                    <Phone className="mr-2 h-4 w-4" />
-                    Parler à un expert
-                  </a>
                 </Button>
               </div>
             </div>

@@ -1,11 +1,11 @@
 "use client"
 
-import Image from "next/image"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useState } from "react"
 import { Menu, Phone } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { Logo } from "@/components/ui/logo"
 import { Sheet, SheetContent, SheetTrigger, SheetTitle } from "@/components/ui/sheet"
 import { navigation, siteConfig } from "@/lib/constants"
 
@@ -21,15 +21,8 @@ export function Header() {
   return (
     <header className="sticky top-0 z-50 w-full border-b border-white/10 bg-[#0a1628] shadow-lg">
       <div className="container mx-auto flex h-16 items-center justify-between px-4">
-        <Link href="/" className="flex items-center">
-          <Image
-            src="/images/logo_techdifrik.png"
-            alt={siteConfig.name}
-            width={180}
-            height={60}
-            className="h-14 w-auto"
-            priority
-          />
+        <Link href="/" className="flex items-center" aria-label={`${siteConfig.name} — Accueil`}>
+          <Logo priority />
         </Link>
 
         {/* Desktop Navigation */}
@@ -70,13 +63,7 @@ export function Header() {
 
             {/* Logo */}
             <div className="p-6 border-b border-white/10">
-              <Image
-                src="/images/logo_techdifrik.png"
-                alt={siteConfig.name}
-                width={140}
-                height={50}
-                className="h-10 w-auto"
-              />
+              <Logo width={140} height={50} className="h-10 w-auto" />
             </div>
 
             {/* Navigation Links */}

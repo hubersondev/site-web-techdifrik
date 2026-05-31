@@ -1,10 +1,9 @@
 "use client"
 
 import Link from "next/link"
-import { ArrowRight, Phone, Rocket } from "lucide-react"
+import { ArrowRight, Rocket } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { motion } from "framer-motion"
-import { siteConfig } from "@/lib/constants"
 
 export function CTA() {
   return (
@@ -34,23 +33,17 @@ export function CTA() {
             <h2 className="text-3xl font-bold tracking-tight text-white sm:text-4xl md:text-5xl">
               Prêt à digitaliser votre entreprise ?
             </h2>
-            <p className="mt-6 text-lg text-white/80 max-w-2xl mx-auto">
-              Rejoignez les 500+ entreprises qui nous font confiance. Contactez-nous
-              dès aujourd'hui pour discuter de vos besoins et découvrir comment
-              TechDifrik peut transformer votre activité.
+            <p className="mt-6 text-lg text-white/80 max-w-2xl mx-auto text-justify">
+              Rejoignez les entreprises qui nous font confiance. Contactez-nous
+              dès aujourd&apos;hui pour discuter de vos besoins et découvrir comment
+              TECHDIFRIK peut transformer votre activité.
             </p>
-            <div className="mt-10 flex flex-col sm:flex-row gap-4 justify-center">
+            <div className="mt-10 flex justify-center">
               <Button size="lg" className="bg-[#FF6B00] hover:bg-[#FF6B00]/90 text-white" asChild>
                 <Link href="/contact">
                   Demander un devis gratuit
                   <ArrowRight className="ml-2 h-4 w-4" />
                 </Link>
-              </Button>
-              <Button size="lg" variant="outline" className="border-white text-white hover:bg-white hover:text-[#155A36]" asChild>
-                <a href={`tel:${siteConfig.contact.phone.replace(/\s/g, '')}`}>
-                  <Phone className="mr-2 h-4 w-4" />
-                  Parler à un expert
-                </a>
               </Button>
             </div>
           </div>

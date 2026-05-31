@@ -1,7 +1,8 @@
 "use client"
 
-import { useState } from "react"
+import { useRef, useState } from "react"
 import { Mail, Phone, MapPin, Clock, Send, CheckCircle, MessageCircle, Headphones } from "lucide-react"
+import { Turnstile, type TurnstileInstance } from "@marsidev/react-turnstile"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
@@ -9,6 +10,9 @@ import { Textarea } from "@/components/ui/textarea"
 import { Label } from "@/components/ui/label"
 import { motion } from "framer-motion"
 import { siteConfig } from "@/lib/constants"
+import { GridBackground } from "@/components/ui/grid-background"
+
+const TURNSTILE_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? ""
 
 const contactInfo = [
   {
@@ -35,7 +39,7 @@ const contactInfo = [
   {
     icon: Clock,
     title: "Horaires",
-    value: "Lun - Ven: 8h - 18h",
+    value: "Lundi - Vendredi: 8h-17h",
     href: null,
     color: "bg-blue-600"
   }
@@ -53,28 +57,65 @@ const subjects = [
 export default function ContactPage() {
   const [isSubmitted, setIsSubmitted] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
+  const [errorMessage, setErrorMessage] = useState<string | null>(null)
+  const [turnstileToken, setTurnstileToken] = useState<string>("")
+  const turnstileRef = useRef<TurnstileInstance | null>(null)
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
+
+    if (TURNSTILE_SITE_KEY && !turnstileToken) {
+      setErrorMessage("Veuillez patienter pendant la vérification anti-spam.")
+      return
+    }
+
     setIsLoading(true)
+    setErrorMessage(null)
 
-    // Simulation d'envoi (à remplacer par votre logique d'envoi réelle)
-    await new Promise(resolve => setTimeout(resolve, 1500))
+    const formData = new FormData(e.currentTarget)
+    const payload = {
+      firstName: formData.get("firstName"),
+      lastName: formData.get("lastName"),
+      email: formData.get("email"),
+      phone: formData.get("phone") || undefined,
+      company: formData.get("company") || undefined,
+      subject: formData.get("subject"),
+      message: formData.get("message"),
+      website: formData.get("website"),
+      turnstileToken,
+    }
 
-    setIsLoading(false)
-    setIsSubmitted(true)
+    try {
+      const response = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      })
+
+      const data: { ok?: boolean; error?: string } = await response.json().catch(() => ({}))
+
+      if (!response.ok || !data.ok) {
+        setErrorMessage(data.error ?? "Une erreur est survenue. Veuillez réessayer.")
+        turnstileRef.current?.reset()
+        setTurnstileToken("")
+        return
+      }
+
+      setIsSubmitted(true)
+    } catch {
+      setErrorMessage("Impossible de joindre le serveur. Vérifiez votre connexion.")
+      turnstileRef.current?.reset()
+      setTurnstileToken("")
+    } finally {
+      setIsLoading(false)
+    }
   }
 
   return (
     <div className="min-h-screen">
       {/* Hero Section */}
       <section className="relative overflow-hidden bg-[#0a1628] py-20 md:py-32">
-        <div className="absolute inset-0 opacity-20">
-          <div className="absolute inset-0" style={{
-            backgroundImage: `linear-gradient(#155A36 1px, transparent 1px), linear-gradient(90deg, #155A36 1px, transparent 1px)`,
-            backgroundSize: '50px 50px'
-          }} />
-        </div>
+        <GridBackground />
 
         {/* Gradient orbs */}
         <div className="absolute top-20 right-20 w-96 h-96 bg-[#155A36] rounded-full filter blur-[120px] opacity-20" />
@@ -93,10 +134,10 @@ export default function ContactPage() {
               </div>
 
               <h1 className="text-4xl font-bold tracking-tight sm:text-5xl md:text-6xl text-white">
-                Contactez <span style={{ color: '#FF6B00' }}>TechDifrik</span>
+                Contactez <span style={{ color: '#FF6B00' }}>TECHDIFRIK</span>
               </h1>
 
-              <p className="mt-6 text-lg text-gray-400 md:text-xl">
+              <p className="mt-6 text-lg text-gray-400 md:text-xl text-justify">
                 Une question ? Un projet ? Notre équipe d'experts est disponible pour
                 vous accompagner dans votre transformation digitale.
               </p>
@@ -155,17 +196,19 @@ export default function ContactPage() {
               viewport={{ once: true }}
               transition={{ duration: 0.5 }}
             >
-              <Card className="border-2 shadow-xl">
-                <CardHeader className="bg-[#0a1628] text-white rounded-t-lg">
-                  <CardTitle className="flex items-center gap-2">
-                    <Send className="h-5 w-5 text-[#FF6B00]" />
+              <Card className="border-2 shadow-xl overflow-hidden py-0 gap-0">
+                <CardHeader className="bg-[#0a1628] text-white px-6 py-6">
+                  <CardTitle className="flex items-center gap-3 text-lg">
+                    <div className="h-9 w-9 rounded-lg bg-[#FF6B00]/20 flex items-center justify-center">
+                      <Send className="h-4 w-4 text-[#FF6B00]" />
+                    </div>
                     Envoyez-nous un message
                   </CardTitle>
-                  <CardDescription className="text-gray-400">
+                  <CardDescription className="text-gray-400 ml-12">
                     Remplissez le formulaire et nous vous répondrons sous 24h.
                   </CardDescription>
                 </CardHeader>
-                <CardContent className="pt-6">
+                <CardContent className="p-6 sm:p-8">
                   {isSubmitted ? (
                     <motion.div
                       initial={{ opacity: 0, scale: 0.95 }}
@@ -188,65 +231,110 @@ export default function ContactPage() {
                       </Button>
                     </motion.div>
                   ) : (
-                    <form onSubmit={handleSubmit} className="space-y-5">
-                      <div className="grid gap-4 sm:grid-cols-2">
+                    <form onSubmit={handleSubmit} noValidate className="space-y-5">
+                      <div aria-hidden="true" className="absolute left-[-9999px] h-0 w-0 overflow-hidden">
+                        <label>
+                          Ne pas remplir
+                          <input
+                            type="text"
+                            name="website"
+                            tabIndex={-1}
+                            autoComplete="off"
+                          />
+                        </label>
+                      </div>
+
+                      <div className="grid gap-5 sm:grid-cols-2">
                         <div className="space-y-2">
-                          <Label htmlFor="firstName">Prénom *</Label>
+                          <Label htmlFor="firstName" className="text-sm font-medium text-gray-700">
+                            Prénom <span className="text-[#FF6B00]">*</span>
+                          </Label>
                           <Input
                             id="firstName"
+                            name="firstName"
+                            autoComplete="given-name"
+                            maxLength={80}
                             placeholder="Votre prénom"
                             required
-                            className="border-2 focus:border-[#155A36]"
+                            className="h-11 border-2 border-gray-200 focus:border-[#155A36] focus-visible:ring-[#155A36]/20 transition-colors"
                           />
                         </div>
                         <div className="space-y-2">
-                          <Label htmlFor="lastName">Nom *</Label>
+                          <Label htmlFor="lastName" className="text-sm font-medium text-gray-700">
+                            Nom <span className="text-[#FF6B00]">*</span>
+                          </Label>
                           <Input
                             id="lastName"
+                            name="lastName"
+                            autoComplete="family-name"
+                            maxLength={80}
                             placeholder="Votre nom"
                             required
-                            className="border-2 focus:border-[#155A36]"
+                            className="h-11 border-2 border-gray-200 focus:border-[#155A36] focus-visible:ring-[#155A36]/20 transition-colors"
                           />
                         </div>
                       </div>
 
-                      <div className="grid gap-4 sm:grid-cols-2">
+                      <div className="grid gap-5 sm:grid-cols-2">
                         <div className="space-y-2">
-                          <Label htmlFor="email">Email *</Label>
+                          <Label htmlFor="email" className="text-sm font-medium text-gray-700">
+                            Email <span className="text-[#FF6B00]">*</span>
+                          </Label>
                           <Input
                             id="email"
+                            name="email"
                             type="email"
+                            autoComplete="email"
+                            maxLength={254}
                             placeholder="votre@email.com"
                             required
-                            className="border-2 focus:border-[#155A36]"
+                            className="h-11 border-2 border-gray-200 focus:border-[#155A36] focus-visible:ring-[#155A36]/20 transition-colors"
                           />
                         </div>
                         <div className="space-y-2">
-                          <Label htmlFor="phone">Téléphone</Label>
+                          <Label htmlFor="phone" className="text-sm font-medium text-gray-700">
+                            Téléphone
+                          </Label>
                           <Input
                             id="phone"
+                            name="phone"
                             type="tel"
+                            autoComplete="tel"
+                            maxLength={40}
                             placeholder="+225 XX XX XX XX XX"
-                            className="border-2 focus:border-[#155A36]"
+                            className="h-11 border-2 border-gray-200 focus:border-[#155A36] focus-visible:ring-[#155A36]/20 transition-colors"
                           />
                         </div>
                       </div>
 
                       <div className="space-y-2">
-                        <Label htmlFor="company">Entreprise</Label>
+                        <Label htmlFor="company" className="text-sm font-medium text-gray-700">
+                          Entreprise
+                        </Label>
                         <Input
                           id="company"
+                          name="company"
+                          autoComplete="organization"
+                          maxLength={120}
                           placeholder="Nom de votre entreprise"
-                          className="border-2 focus:border-[#155A36]"
+                          className="h-11 border-2 border-gray-200 focus:border-[#155A36] focus-visible:ring-[#155A36]/20 transition-colors"
                         />
                       </div>
 
                       <div className="space-y-2">
-                        <Label htmlFor="subject">Sujet *</Label>
+                        <Label htmlFor="subject" className="text-sm font-medium text-gray-700">
+                          Sujet <span className="text-[#FF6B00]">*</span>
+                        </Label>
                         <select
                           id="subject"
-                          className="flex h-10 w-full rounded-md border-2 border-input bg-background px-3 py-2 text-sm ring-offset-background focus:border-[#155A36] focus:outline-none disabled:cursor-not-allowed disabled:opacity-50"
+                          name="subject"
                           required
+                          className="flex h-11 w-full appearance-none rounded-md border-2 border-gray-200 bg-white bg-no-repeat pl-3 pr-10 py-2 text-sm cursor-pointer focus:border-[#155A36] focus:outline-none focus:ring-2 focus:ring-[#155A36]/20 transition-colors disabled:cursor-not-allowed disabled:opacity-50"
+                          style={{
+                            backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23155A36' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E")`,
+                            backgroundPosition: 'right 0.75rem center',
+                            backgroundSize: '1rem',
+                          }}
                         >
                           <option value="">Sélectionnez un sujet</option>
                           {subjects.map((subject) => (
@@ -258,19 +346,46 @@ export default function ContactPage() {
                       </div>
 
                       <div className="space-y-2">
-                        <Label htmlFor="message">Message *</Label>
+                        <Label htmlFor="message" className="text-sm font-medium text-gray-700">
+                          Message <span className="text-[#FF6B00]">*</span>
+                        </Label>
                         <Textarea
                           id="message"
+                          name="message"
+                          minLength={10}
+                          maxLength={5000}
                           placeholder="Décrivez votre projet ou votre demande..."
                           rows={5}
                           required
-                          className="border-2 focus:border-[#155A36]"
+                          className="border-2 border-gray-200 focus:border-[#155A36] focus-visible:ring-[#155A36]/20 transition-colors resize-none"
                         />
                       </div>
 
+                      {TURNSTILE_SITE_KEY && (
+                        <div className="flex justify-center">
+                          <Turnstile
+                            ref={turnstileRef}
+                            siteKey={TURNSTILE_SITE_KEY}
+                            onSuccess={setTurnstileToken}
+                            onExpire={() => setTurnstileToken("")}
+                            onError={() => setTurnstileToken("")}
+                            options={{ theme: "light", language: "fr" }}
+                          />
+                        </div>
+                      )}
+
+                      {errorMessage && (
+                        <div
+                          role="alert"
+                          className="rounded-md border-2 border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+                        >
+                          {errorMessage}
+                        </div>
+                      )}
+
                       <Button
                         type="submit"
-                        className="w-full bg-[#FF6B00] hover:bg-[#FF6B00]/90 text-white"
+                        className="w-full h-12 bg-[#FF6B00] hover:bg-[#FF6B00]/90 text-white font-semibold text-base shadow-lg shadow-[#FF6B00]/20 hover:shadow-xl hover:shadow-[#FF6B00]/30 transition-all cursor-pointer disabled:cursor-not-allowed"
                         size="lg"
                         disabled={isLoading}
                       >
@@ -287,8 +402,11 @@ export default function ContactPage() {
                         )}
                       </Button>
 
-                      <p className="text-xs text-muted-foreground text-center">
-                        En soumettant ce formulaire, vous acceptez notre politique de confidentialité.
+                      <p className="text-xs text-muted-foreground text-center pt-2">
+                        En soumettant ce formulaire, vous acceptez notre{" "}
+                        <a href="/politique-confidentialite" className="text-[#155A36] hover:text-[#FF6B00] underline underline-offset-2 transition-colors">
+                          politique de confidentialité
+                        </a>.
                       </p>
                     </form>
                   )}

@@ -1,5 +1,6 @@
 "use client"
 
+import Image from "next/image"
 import Link from "next/link"
 import {
   ArrowRight,
@@ -8,18 +9,20 @@ import {
   Heart,
   Award,
   Users,
-  Zap,
   Shield,
   CheckCircle,
   Lightbulb,
   Handshake,
-  Phone,
-  Rocket
+  Rocket,
+  Clock,
+  Database,
+  GraduationCap,
+  Headphones
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { motion } from "framer-motion"
-import { siteConfig } from "@/lib/constants"
+import { GridBackground } from "@/components/ui/grid-background"
 
 const values = [
   {
@@ -53,11 +56,37 @@ const expertise = [
   "Transformation digitale"
 ]
 
-const stats = [
-  { number: "500+", label: "Clients accompagnés" },
-  { number: "50+", label: "Experts passionnés" },
-  { number: "10+", label: "Années d'expérience" },
-  { number: "99%", label: "Clients satisfaits" }
+const commitments = [
+  {
+    icon: Shield,
+    title: "Confidentialité",
+    description: "Accord de confidentialité signé avant toute mission et politique stricte de protection de vos données"
+  },
+  {
+    icon: Clock,
+    title: "Réactivité",
+    description: "Réponse garantie sous 24h ouvrées et suivi régulier de l'avancement de votre projet"
+  },
+  {
+    icon: Database,
+    title: "Vos données vous appartiennent",
+    description: "Les données traitées par nos solutions restent votre propriété exclusive et sont restituables à tout moment dans un format standard"
+  },
+  {
+    icon: GraduationCap,
+    title: "Transfert de compétences",
+    description: "Formation de vos équipes et documentation complète livrées avec chaque solution"
+  },
+  {
+    icon: Headphones,
+    title: "Support 24/7",
+    description: "Astreinte technique disponible en continu pour les incidents critiques en production"
+  },
+  {
+    icon: CheckCircle,
+    title: "Garantie qualité",
+    description: "Tests automatisés, revue de code et recette validée avant chaque mise en production"
+  }
 ]
 
 export default function AProposPage() {
@@ -65,12 +94,7 @@ export default function AProposPage() {
     <div className="min-h-screen">
       {/* Hero Section */}
       <section className="relative overflow-hidden bg-[#0a1628] py-20 md:py-32">
-        <div className="absolute inset-0 opacity-20">
-          <div className="absolute inset-0" style={{
-            backgroundImage: `linear-gradient(#155A36 1px, transparent 1px), linear-gradient(90deg, #155A36 1px, transparent 1px)`,
-            backgroundSize: '50px 50px'
-          }} />
-        </div>
+        <GridBackground />
 
         {/* Gradient orbs */}
         <div className="absolute top-20 right-20 w-96 h-96 bg-[#155A36] rounded-full filter blur-[120px] opacity-20" />
@@ -89,7 +113,7 @@ export default function AProposPage() {
               </div>
 
               <h1 className="text-4xl font-bold tracking-tight sm:text-5xl md:text-6xl text-white">
-                À propos de <span style={{ color: '#FF6B00' }}>TechDifrik</span>
+                À propos de <span style={{ color: '#FF6B00' }}>TECHDIFRIK</span>
               </h1>
 
               <p className="mt-6 text-lg text-gray-400 md:text-xl max-w-3xl mx-auto">
@@ -114,9 +138,9 @@ export default function AProposPage() {
               <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
                 La technologie au service de votre <span className="text-[#155A36]">performance</span>
               </h2>
-              <div className="space-y-4 text-lg text-muted-foreground">
+              <div className="space-y-4 text-lg text-muted-foreground text-justify">
                 <p>
-                  Chez <strong className="text-[#155A36]">TechDifrik</strong>, nous croyons que la technologie
+                  Chez <strong className="text-[#155A36]">TECHDIFRIK</strong>, nous croyons que la technologie
                   est un levier puissant de performance et de croissance. Notre mission est d'accompagner
                   les entreprises, organisations et institutions dans leur transformation digitale en leur
                   offrant des solutions IT innovantes, fiables et évolutives.
@@ -169,15 +193,25 @@ export default function AProposPage() {
               viewport={{ once: true }}
               transition={{ duration: 0.5 }}
             >
-              <Card className="h-full border-2 border-[#155A36]/20 hover:border-[#155A36]/50 transition-colors">
-                <CardHeader>
-                  <div className="h-14 w-14 rounded-xl bg-[#155A36] flex items-center justify-center mb-4">
+              <Card className="h-full overflow-hidden border-0 shadow-md hover:shadow-xl transition-shadow rounded-2xl bg-white pt-0">
+                <div className="relative w-full aspect-[16/10]">
+                  <Image
+                    src="/images/about/notre-mission.png"
+                    alt="Notre mission"
+                    fill
+                    className="object-cover"
+                    sizes="(max-width: 768px) 100vw, 50vw"
+                  />
+                  <div className="absolute bottom-4 left-4 h-14 w-14 rounded-xl bg-[#155A36] flex items-center justify-center shadow-lg">
                     <Target className="h-7 w-7 text-white" />
                   </div>
-                  <CardTitle className="text-2xl">Notre Mission</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-muted-foreground text-lg leading-relaxed">
+                </div>
+                <CardContent className="p-6 md:p-8 space-y-4">
+                  <div>
+                    <h3 className="text-2xl font-bold text-[#155A36]">Notre Mission</h3>
+                    <div className="h-1 w-12 bg-[#155A36] mt-2 rounded-full" />
+                  </div>
+                  <p className="text-muted-foreground leading-relaxed">
                     Accompagner les entreprises, organisations et institutions dans leur
                     transformation digitale en leur offrant des solutions IT innovantes,
                     fiables et évolutives. Nous plaçons la qualité, la sécurité et la
@@ -193,15 +227,25 @@ export default function AProposPage() {
               viewport={{ once: true }}
               transition={{ duration: 0.5, delay: 0.1 }}
             >
-              <Card className="h-full border-2 border-[#FF6B00]/20 hover:border-[#FF6B00]/50 transition-colors">
-                <CardHeader>
-                  <div className="h-14 w-14 rounded-xl bg-[#FF6B00] flex items-center justify-center mb-4">
+              <Card className="h-full overflow-hidden border-0 shadow-md hover:shadow-xl transition-shadow rounded-2xl bg-white pt-0">
+                <div className="relative w-full aspect-[16/10]">
+                  <Image
+                    src="/images/about/notre-vision.png"
+                    alt="Notre vision"
+                    fill
+                    className="object-cover"
+                    sizes="(max-width: 768px) 100vw, 50vw"
+                  />
+                  <div className="absolute bottom-4 left-4 h-14 w-14 rounded-xl bg-[#FF6B00] flex items-center justify-center shadow-lg">
                     <Eye className="h-7 w-7 text-white" />
                   </div>
-                  <CardTitle className="text-2xl">Notre Vision</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-muted-foreground text-lg leading-relaxed">
+                </div>
+                <CardContent className="p-6 md:p-8 space-y-4">
+                  <div>
+                    <h3 className="text-2xl font-bold text-[#FF6B00]">Notre Vision</h3>
+                    <div className="h-1 w-12 bg-[#FF6B00] mt-2 rounded-full" />
+                  </div>
+                  <p className="text-muted-foreground leading-relaxed">
                     Construire un avenir digital performant, durable et accessible à tous.
                     Devenir le partenaire technologique de référence en Afrique, reconnu
                     pour notre expertise, notre innovation et notre engagement envers
@@ -214,25 +258,50 @@ export default function AProposPage() {
         </div>
       </section>
 
-      {/* Stats */}
-      <section className="py-20 bg-[#0a1628]">
-        <div className="container mx-auto px-4">
-          <div className="grid gap-8 md:grid-cols-4">
-            {stats.map((stat, index) => (
-              <motion.div
-                key={stat.label}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.5, delay: index * 0.1 }}
-                className="text-center"
-              >
-                <div className="text-5xl md:text-6xl font-bold text-[#FF6B00] mb-2">
-                  {stat.number}
-                </div>
-                <div className="text-gray-400 text-lg">{stat.label}</div>
-              </motion.div>
-            ))}
+      {/* Engagements */}
+      <section className="py-20 bg-[#0a1628] relative overflow-hidden">
+        <div className="absolute top-0 right-0 w-96 h-96 bg-[#FF6B00] rounded-full filter blur-[120px] opacity-10" />
+        <div className="absolute bottom-0 left-0 w-80 h-80 bg-[#155A36] rounded-full filter blur-[100px] opacity-15" />
+
+        <div className="container mx-auto px-4 relative z-10">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5 }}
+            className="text-center max-w-2xl mx-auto mb-12 space-y-4"
+          >
+            <h2 className="text-3xl md:text-4xl font-bold text-white">
+              Nos <span className="text-[#FF6B00]">Engagements</span>
+            </h2>
+            <p className="text-gray-400 text-lg">
+              Des promesses concrètes envers chaque client
+            </p>
+          </motion.div>
+
+          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 max-w-6xl mx-auto">
+            {commitments.map((item, index) => {
+              const accent = index % 2 === 0 ? "#155A36" : "#FF6B00"
+              return (
+                <motion.div
+                  key={item.title}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.5, delay: index * 0.08 }}
+                  className="group rounded-2xl border border-white/10 bg-white/5 backdrop-blur-sm p-6 hover:border-white/30 hover:bg-white/[0.07] transition-all"
+                >
+                  <div
+                    className="h-12 w-12 rounded-xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform"
+                    style={{ backgroundColor: `${accent}33` }}
+                  >
+                    <item.icon className="h-6 w-6" style={{ color: accent }} />
+                  </div>
+                  <h3 className="text-white text-lg font-bold mb-2">{item.title}</h3>
+                  <p className="text-gray-400 text-sm leading-relaxed">{item.description}</p>
+                </motion.div>
+              )
+            })}
           </div>
         </div>
       </section>
@@ -313,14 +382,15 @@ export default function AProposPage() {
           >
             <Card className="border-2 overflow-hidden">
               <div className="grid md:grid-cols-2">
-                <div className="bg-gradient-to-br from-[#0a1628] to-[#155A36] p-8 md:p-12 flex items-center justify-center">
-                  <div className="text-center">
-                    <div className="h-24 w-24 rounded-full bg-white/10 flex items-center justify-center mx-auto mb-6">
-                      <Users className="h-12 w-12 text-white" />
-                    </div>
-                    <h3 className="text-2xl font-bold text-white mb-2">50+ Experts</h3>
-                    <p className="text-gray-400">Développeurs, consultants, ingénieurs</p>
-                  </div>
+                <div className="bg-gradient-to-br from-[#0a1628] to-[#155A36] p-6 md:p-8 flex items-center justify-center">
+                  <Image
+                    src="/images/about/notre-equipe.webp"
+                    alt="L'équipe TECHDIFRIK"
+                    width={1536}
+                    height={1024}
+                    sizes="(min-width: 768px) 50vw, 100vw"
+                    className="w-full h-auto rounded-xl shadow-lg"
+                  />
                 </div>
                 <CardContent className="p-8 md:p-12 flex flex-col justify-center">
                   <h3 className="text-xl font-bold mb-4">
@@ -367,22 +437,16 @@ export default function AProposPage() {
               <h2 className="text-3xl font-bold tracking-tight sm:text-4xl mb-4">
                 Rejoignez-nous dans la construction d'un avenir digital
               </h2>
-              <p className="text-lg text-white/80 max-w-2xl mx-auto mb-8">
-                Performant, durable et accessible à tous. Avec TechDifrik, vous bénéficiez
+              <p className="text-lg text-white/80 max-w-2xl mx-auto mb-8 text-justify">
+                Performant, durable et accessible à tous. Avec TECHDIFRIK, vous bénéficiez
                 d'un partenaire de confiance qui place votre succès au cœur de ses priorités.
               </p>
-              <div className="flex flex-col sm:flex-row gap-4 justify-center">
+              <div className="flex justify-center">
                 <Button size="lg" className="bg-[#FF6B00] hover:bg-[#FF6B00]/90" asChild>
                   <Link href="/contact">
                     Démarrer un projet
                     <ArrowRight className="ml-2 h-4 w-4" />
                   </Link>
-                </Button>
-                <Button size="lg" variant="outline" className="border-white text-white hover:bg-white hover:text-[#155A36]" asChild>
-                  <a href={`tel:${siteConfig.contact.phone.replace(/\s/g, '')}`}>
-                    <Phone className="mr-2 h-4 w-4" />
-                    Nous contacter
-                  </a>
                 </Button>
               </div>
             </div>

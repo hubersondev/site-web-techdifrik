@@ -1,47 +1,37 @@
-"use client"
-
-import { motion } from "framer-motion"
+import type { Metadata } from "next"
 import { siteConfig } from "@/lib/constants"
+import { buildMetadata } from "@/lib/seo"
+import { GridBackground } from "@/components/ui/grid-background"
+
+export const metadata: Metadata = buildMetadata({
+  title: "Mentions légales",
+  description: `Mentions légales et informations relatives à l'éditeur du site ${siteConfig.name}.`,
+  path: "/mentions-legales",
+})
 
 export default function MentionsLegalesPage() {
   return (
     <div className="min-h-screen">
       {/* Hero Section */}
       <section className="relative overflow-hidden bg-[#0a1628] py-16 md:py-20">
-        <div className="absolute inset-0 opacity-20">
-          <div className="absolute inset-0" style={{
-            backgroundImage: `linear-gradient(#155A36 1px, transparent 1px), linear-gradient(90deg, #155A36 1px, transparent 1px)`,
-            backgroundSize: '50px 50px'
-          }} />
-        </div>
+        <GridBackground />
 
         <div className="container mx-auto px-4 relative z-10">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-            className="max-w-3xl mx-auto text-center"
-          >
+          <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 max-w-3xl mx-auto text-center">
             <h1 className="text-3xl font-bold tracking-tight sm:text-4xl md:text-5xl text-white">
               Mentions <span className="text-[#FF6B00]">Légales</span>
             </h1>
             <p className="mt-4 text-lg text-gray-400">
               Informations légales concernant le site {siteConfig.name}
             </p>
-          </motion.div>
+          </div>
         </div>
       </section>
 
       {/* Content */}
       <section className="py-16">
         <div className="container mx-auto px-4">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5 }}
-            className="max-w-4xl mx-auto prose prose-lg"
-          >
+          <div className="animate-in fade-in slide-in-from-bottom-4 duration-500 max-w-4xl mx-auto prose prose-lg">
             <div className="bg-white rounded-2xl border p-8 md:p-12 space-y-8">
               {/* Éditeur du site */}
               <div>
@@ -144,7 +134,7 @@ export default function MentionsLegalesPage() {
                 </p>
               </div>
             </div>
-          </motion.div>
+          </div>
         </div>
       </section>
     </div>

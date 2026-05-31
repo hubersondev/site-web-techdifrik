@@ -1,10 +1,9 @@
 "use client"
 
-import { useState } from "react"
 import Link from "next/link"
-import { Play, X, FileCheck, ArrowRight, Shield, Zap, Users } from "lucide-react"
+import { FileCheck, ArrowRight, Shield, Zap, Users } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { motion, AnimatePresence } from "framer-motion"
+import { motion } from "framer-motion"
 
 const videoFeatures = [
   {
@@ -19,14 +18,12 @@ const videoFeatures = [
   },
   {
     icon: Users,
-    title: "500+ entreprises",
+    title: "25+ entreprises",
     description: "Font déjà confiance à CertifFNE"
   }
 ]
 
 export function VideoPresentation() {
-  const [isVideoOpen, setIsVideoOpen] = useState(false)
-
   return (
     <section className="py-20 bg-gradient-to-b from-white to-gray-50">
       <div className="container mx-auto px-4">
@@ -60,36 +57,16 @@ export function VideoPresentation() {
             transition={{ duration: 0.5 }}
             className="relative"
           >
-            <div
-              className="relative aspect-video bg-gradient-to-br from-[#0a1628] to-[#155A36]/80 rounded-2xl overflow-hidden cursor-pointer group"
-              onClick={() => setIsVideoOpen(true)}
-            >
-              {/* Video Thumbnail/Placeholder */}
-              <div className="absolute inset-0 flex items-center justify-center">
-                <div className="text-center">
-                  <div className="h-20 w-20 rounded-full bg-[#FF6B00] flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform duration-300 shadow-lg shadow-[#FF6B00]/30">
-                    <Play className="h-8 w-8 text-white ml-1" />
-                  </div>
-                  <p className="text-white font-medium">Voir la présentation</p>
-                  <p className="text-white/60 text-sm mt-1">3 minutes</p>
-                </div>
-              </div>
-
-              {/* Decorative elements */}
-              <div className="absolute top-4 left-4 bg-white/10 backdrop-blur-sm rounded-lg px-3 py-1.5">
-                <span className="text-white text-sm font-medium">CertifFNE</span>
-              </div>
-              <div className="absolute bottom-4 right-4 bg-[#FF6B00] rounded-lg px-3 py-1.5">
-                <span className="text-white text-xs font-semibold">NOUVEAU</span>
-              </div>
-
-              {/* Grid overlay */}
-              <div className="absolute inset-0 opacity-10">
-                <div className="absolute inset-0" style={{
-                  backgroundImage: 'linear-gradient(rgba(255,255,255,0.1) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.1) 1px, transparent 1px)',
-                  backgroundSize: '40px 40px'
-                }} />
-              </div>
+            <div className="relative aspect-video bg-gradient-to-br from-[#0a1628] to-[#155A36]/80 rounded-2xl overflow-hidden">
+              <video
+                src="/videos/video_certiffne.mp4"
+                className="absolute inset-0 w-full h-full object-contain bg-[#0a1628]"
+                controls
+                playsInline
+                preload="metadata"
+              >
+                Votre navigateur ne prend pas en charge la lecture vidéo.
+              </video>
             </div>
 
             {/* Floating badge */}
@@ -150,71 +127,10 @@ export function VideoPresentation() {
                   <ArrowRight className="ml-2 h-4 w-4" />
                 </Link>
               </Button>
-              <Button
-                size="lg"
-                variant="outline"
-                className="border-[#155A36] text-[#155A36] hover:bg-[#155A36] hover:text-white"
-                onClick={() => setIsVideoOpen(true)}
-              >
-                <Play className="mr-2 h-4 w-4" />
-                Regarder la vidéo
-              </Button>
             </div>
           </motion.div>
         </div>
       </div>
-
-      {/* Video Modal */}
-      <AnimatePresence>
-        {isVideoOpen && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4"
-            onClick={() => setIsVideoOpen(false)}
-          >
-            <motion.div
-              initial={{ scale: 0.9, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.9, opacity: 0 }}
-              className="relative w-full max-w-4xl aspect-video"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <button
-                onClick={() => setIsVideoOpen(false)}
-                className="absolute -top-12 right-0 text-white hover:text-[#FF6B00] transition-colors"
-              >
-                <X className="h-8 w-8" />
-              </button>
-
-              {/* Video iframe placeholder - Replace with actual YouTube embed */}
-              <div className="w-full h-full bg-[#0a1628] rounded-xl flex items-center justify-center">
-                <div className="text-center text-white">
-                  <FileCheck className="h-16 w-16 mx-auto mb-4 text-[#FF6B00]" />
-                  <p className="text-xl font-medium mb-2">Vidéo CertifFNE</p>
-                  <p className="text-white/60 text-sm">
-                    Remplacez ce placeholder par votre vidéo YouTube
-                  </p>
-                  <p className="text-white/40 text-xs mt-4 font-mono">
-                    {/* Exemple: <iframe src="https://www.youtube.com/embed/VIDEO_ID" ... /> */}
-                  </p>
-                </div>
-              </div>
-
-              {/*
-                Pour intégrer une vidéo YouTube, remplacez le div ci-dessus par:
-                <iframe
-                  src="https://www.youtube.com/embed/VOTRE_VIDEO_ID?autoplay=1"
-                  className="w-full h-full rounded-xl"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                  allowFullScreen
-                />
-              */}
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
     </section>
   )
 }

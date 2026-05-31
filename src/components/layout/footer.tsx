@@ -1,7 +1,7 @@
 import Link from "next/link"
 import Image from "next/image"
 import { Mail, Phone, MapPin, Linkedin, Twitter, Facebook } from "lucide-react"
-import { siteConfig, navigation } from "@/lib/constants"
+import { siteConfig, footerNavigation, footerServices } from "@/lib/constants"
 
 export function Footer() {
   return (
@@ -19,19 +19,19 @@ export function Footer() {
                 className="h-16 w-auto"
               />
             </Link>
-            <p className="text-sm text-gray-400">
+            <p className="text-sm text-gray-400 text-justify">
               {siteConfig.description}
             </p>
             <div className="flex space-x-4">
-              <Link href={siteConfig.social.linkedin} className="text-gray-400 hover:text-[#FF6B00] transition-colors">
+              <a href={siteConfig.social.linkedin} target="_blank" rel="noopener noreferrer" className="text-gray-400 hover:text-[#FF6B00] transition-colors">
                 <Linkedin className="h-5 w-5" />
-              </Link>
-              <Link href={siteConfig.social.twitter} className="text-gray-400 hover:text-[#FF6B00] transition-colors">
+              </a>
+              <a href={siteConfig.social.twitter} target="_blank" rel="noopener noreferrer" className="text-gray-400 hover:text-[#FF6B00] transition-colors">
                 <Twitter className="h-5 w-5" />
-              </Link>
-              <Link href={siteConfig.social.facebook} className="text-gray-400 hover:text-[#FF6B00] transition-colors">
+              </a>
+              <a href={siteConfig.social.facebook} target="_blank" rel="noopener noreferrer" className="text-gray-400 hover:text-[#FF6B00] transition-colors">
                 <Facebook className="h-5 w-5" />
-              </Link>
+              </a>
             </div>
           </div>
 
@@ -39,7 +39,7 @@ export function Footer() {
           <div className="space-y-4">
             <h3 className="text-lg font-semibold text-white">Navigation</h3>
             <ul className="space-y-2">
-              {navigation.map((item) => (
+              {footerNavigation.map((item) => (
                 <li key={item.name}>
                   <Link
                     href={item.href}
@@ -56,31 +56,13 @@ export function Footer() {
           <div className="space-y-4">
             <h3 className="text-lg font-semibold text-white">Services</h3>
             <ul className="space-y-2">
-              <li>
-                <Link href="/services" className="text-sm text-gray-400 hover:text-[#FF6B00] transition-colors">
-                  Développement logiciel
-                </Link>
-              </li>
-              <li>
-                <Link href="/services" className="text-sm text-gray-400 hover:text-[#FF6B00] transition-colors">
-                  Cloud & Hébergement
-                </Link>
-              </li>
-              <li>
-                <Link href="/services" className="text-sm text-gray-400 hover:text-[#FF6B00] transition-colors">
-                  Cybersécurité
-                </Link>
-              </li>
-              <li>
-                <Link href="/services" className="text-sm text-gray-400 hover:text-[#FF6B00] transition-colors">
-                  Conseil & Formation
-                </Link>
-              </li>
-              <li>
-                <Link href="/solutions/certiffne" className="text-sm text-gray-400 hover:text-[#FF6B00] transition-colors">
-                  CertifFNE
-                </Link>
-              </li>
+              {footerServices.map((item) => (
+                <li key={item.name}>
+                  <Link href={item.href} className="text-sm text-gray-400 hover:text-[#FF6B00] transition-colors">
+                    {item.name}
+                  </Link>
+                </li>
+              ))}
             </ul>
           </div>
 
@@ -89,20 +71,20 @@ export function Footer() {
             <h3 className="text-lg font-semibold text-white">Contact</h3>
             <ul className="space-y-3">
               <li className="flex items-center gap-2 text-sm text-gray-400">
-                <Mail className="h-4 w-4 text-[#155A36]" />
+                <Mail className="h-4 w-4 text-[#155A36] shrink-0" />
                 <a href={`mailto:${siteConfig.contact.email}`} className="hover:text-[#FF6B00] transition-colors">
                   {siteConfig.contact.email}
                 </a>
               </li>
               <li className="flex items-center gap-2 text-sm text-gray-400">
-                <Phone className="h-4 w-4 text-[#155A36]" />
+                <Phone className="h-4 w-4 text-[#155A36] shrink-0" />
                 <a href={`tel:${siteConfig.contact.phone.replace(/\s/g, '')}`} className="hover:text-[#FF6B00] transition-colors">
                   {siteConfig.contact.phone}
                 </a>
               </li>
-              <li className="flex items-center gap-2 text-sm text-gray-400">
-                <MapPin className="h-4 w-4 text-[#155A36]" />
-                {siteConfig.contact.address}
+              <li className="flex items-start gap-2 text-sm text-gray-400">
+                <MapPin className="h-4 w-4 text-[#155A36] shrink-0 mt-0.5" />
+                <span className="text-justify">{siteConfig.contact.address}</span>
               </li>
             </ul>
           </div>
