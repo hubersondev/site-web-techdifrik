@@ -7,11 +7,20 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { motion } from "framer-motion"
 import { GridBackground } from "@/components/ui/grid-background"
+import { JsonLd } from "@/components/seo/json-ld"
+import { breadcrumbLd } from "@/lib/structured-data"
 import { services } from "@/lib/services"
 
 export default function ServicesPage() {
   return (
     <div className="min-h-screen">
+      <JsonLd
+        data={breadcrumbLd([
+          { name: "Accueil", path: "/" },
+          { name: "Nos services IT", path: "/services" },
+        ])}
+      />
+
       {/* Hero Section */}
       <section className="relative overflow-hidden bg-[#0a1628] py-20 md:py-32">
         <GridBackground />

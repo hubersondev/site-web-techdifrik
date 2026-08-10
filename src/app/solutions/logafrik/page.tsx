@@ -21,6 +21,8 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 import { motion } from "framer-motion"
 import { siteConfig } from "@/lib/constants"
 import { GridBackground } from "@/components/ui/grid-background"
+import { JsonLd } from "@/components/seo/json-ld"
+import { breadcrumbLd, faqPageLd, softwareApplicationLd } from "@/lib/structured-data"
 
 const features = [
   {
@@ -127,6 +129,23 @@ const faqs = [
 export default function LogafrikPage() {
   return (
     <div className="min-h-screen">
+      <JsonLd
+        data={[
+          softwareApplicationLd({
+            name: "LOGAFRIK",
+            description:
+              "Logiciel de gestion de transport et de fret : suivi GPS de flotte, gestion des chauffeurs, bons de livraison numériques et reporting.",
+            path: "/solutions/logafrik",
+          }),
+          faqPageLd(faqs),
+          breadcrumbLd([
+            { name: "Accueil", path: "/" },
+            { name: "Nos solutions", path: "/solutions" },
+            { name: "LOGAFRIK", path: "/solutions/logafrik" },
+          ]),
+        ]}
+      />
+
       {/* Hero Section */}
       <section className="relative overflow-hidden bg-[#0a1628] py-20 md:py-32">
         <GridBackground />

@@ -21,6 +21,8 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 import { motion } from "framer-motion"
 import { siteConfig } from "@/lib/constants"
 import { GridBackground } from "@/components/ui/grid-background"
+import { JsonLd } from "@/components/seo/json-ld"
+import { breadcrumbLd, faqPageLd, softwareApplicationLd } from "@/lib/structured-data"
 
 const features = [
   {
@@ -127,6 +129,23 @@ const faqs = [
 export default function GestaviPage() {
   return (
     <div className="min-h-screen">
+      <JsonLd
+        data={[
+          softwareApplicationLd({
+            name: "GESTAVI",
+            description:
+              "Logiciel de gestion de ferme avicole : suivi des cycles d'élevage, alimentation, vaccinations, production et rentabilité.",
+            path: "/solutions/gestavi",
+          }),
+          faqPageLd(faqs),
+          breadcrumbLd([
+            { name: "Accueil", path: "/" },
+            { name: "Nos solutions", path: "/solutions" },
+            { name: "GESTAVI", path: "/solutions/gestavi" },
+          ]),
+        ]}
+      />
+
       {/* Hero Section */}
       <section className="relative overflow-hidden bg-[#0a1628] py-20 md:py-32">
         <GridBackground />

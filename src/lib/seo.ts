@@ -47,6 +47,11 @@ type BuildMetadataInput = {
   brandSuffix?: boolean;
   /** Visuel de partage spécifique (chemin absolu depuis la racine du site). */
   image?: { url: string; width?: number; height?: number; alt?: string };
+  /**
+   * Métadonnées d'article, reprises dans les balises `article:*`. Sans elles, un
+   * `ogType: "article"` annonce un article sans jamais dire quand il a été publié.
+   */
+  article?: { publishedTime: string; modifiedTime?: string; section?: string };
 };
 
 export function buildMetadata({
@@ -57,10 +62,34 @@ export function buildMetadata({
   ogType = "website",
   brandSuffix = true,
   image,
+  article,
 }: BuildMetadataInput): Metadata {
   const url = `${siteConfig.url}${path}`;
   const fullTitle = brandSuffix ? `${title} | ${siteConfig.name}` : title;
   const ogImage = image ?? DEFAULT_OG_IMAGE;
+
+  const openGraphCommon = {
+    url,
+    title: fullTitle,
+    description,
+    siteName: siteConfig.name,
+    locale: "fr_CI",
+    images: [ogImage],
+  };
+
+  const openGraph: Metadata["openGraph"] =
+    ogType === "article"
+      ? {
+          ...openGraphCommon,
+          type: "article",
+          authors: [siteConfig.name],
+          ...(article && {
+            publishedTime: article.publishedTime,
+            modifiedTime: article.modifiedTime ?? article.publishedTime,
+            section: article.section,
+          }),
+        }
+      : { ...openGraphCommon, type: "website" };
 
   return {
     // `absolute` neutralise les templates des layouts parents. Sans lui, un
@@ -70,15 +99,7 @@ export function buildMetadata({
     description,
     keywords,
     alternates: { canonical: url },
-    openGraph: {
-      type: ogType,
-      url,
-      title: fullTitle,
-      description,
-      siteName: siteConfig.name,
-      locale: "fr_CI",
-      images: [ogImage],
-    },
+    openGraph,
     twitter: {
       card: "summary_large_image",
       title: fullTitle,

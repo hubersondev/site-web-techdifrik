@@ -226,7 +226,7 @@ Conséquence : le PageRank interne ne circule pas vers les pages qui doivent con
 |---|---|---|---|
 | Technique & indexabilité | **8/20** | 20 % | Outillage excellent (SSG, sitemap, robots) mais **canoniques vers un domaine mort** (§2.0) → indexation bloquée |
 | Métadonnées | 12/20 | 25 % | Bien rédigées mais `og:image` mort partout |
-| Données structurées | 8/20 | 15 % | Base locale OK, tout le reste manquant |
+| Données structurées | ~~8/20~~ **18/20** | 15 % | Sprint 2 : BlogPosting, FAQPage, BreadcrumbList, SoftwareApplication, Review posés |
 | Contenu & sémantique | 14/20 | 25 % | Riche, mais H1 accueil vide et maillage plat |
 | Performance | 11/20 | 15 % | Bonnes pratiques annulées par 16 Mo + 3,7 Mo |
 | **Total pondéré** | **11,0/20** | **100 %** | **≈ 55/100** |
@@ -333,12 +333,41 @@ qu'un copier-coller.
 | **`opengraph-image.tsx` seul ne suffit pas** | L'hypothèse initiale — le fichier est hérité par toutes les routes — s'est révélée fausse : dès qu'une page redéclare `openGraph`, Next remplace l'objet du parent, images comprises. Constaté au build (image présente sur `/` uniquement), corrigé par une déclaration explicite dans `buildMetadata` |
 | **11 titres dépassent 60 caractères** | Effet partiel de l'action 4 : le suffixe ajoute 13 caractères. Choix assumé — Google tronque la fin du titre, donc c'est le suffixe de marque qui disparaît, jamais les mots-clés placés en tête. Reste 9 titres d'articles longs par rédaction (77 à 103 car.), à traiter éditorialement si souhaité |
 
-### Sprint 2 — Données structurées
-- [ ] 7. JSON-LD `Article` sur les articles
-- [ ] 8. JSON-LD `FAQPage` sur les pages solutions
-- [ ] 9. JSON-LD `BreadcrumbList`
-- [ ] 10. JSON-LD `SoftwareApplication`
-- [ ] 11. JSON-LD `Review` / `AggregateRating`
+### Sprint 2 — Données structurées ✅ terminé le 10/08/2026
+- [x] 7. `BlogPosting` sur les **9 articles** — `datePublished`, `articleSection`, image de
+      couverture, `author`/`publisher` avec logo. Plus les balises `article:published_time`,
+      `article:modified_time`, `article:author` et `article:section`
+- [x] 8. `FAQPage` sur les **3 pages solutions** — 5 questions balisées chacune
+- [x] 9. `BreadcrumbList` sur **20 pages** (toutes sauf l'accueil, où il n'a pas d'objet)
+- [x] 10. `SoftwareApplication` sur CertifFNE (`FinanceApplication`), LOGAFRIK et GESTAVI
+      (`BusinessApplication`)
+- [x] 11. `Review` + `AggregateRating` — 8 avis, moyenne 5/5, sur `/temoignages`
+
+Infrastructure introduite : `src/lib/structured-data.ts` (constructeurs) et
+`src/components/seo/json-ld.tsx` (injection). Les schémas `Organization` et `LocalBusiness`,
+jusque-là écrits en dur dans `layout.tsx`, y ont été déplacés — une seule définition de
+l'entreprise, au lieu de deux blocs qui dupliquaient déjà son adresse.
+
+Vérification : **0 bloc JSON invalide** sur les 23 pages générées (parsing automatisé).
+
+#### Décisions de conception à connaître
+
+| Sujet | Décision et motif |
+|---|---|
+| **Avis rattachés à CertifFNE, pas à l'entreprise** | Google écarte les avis qu'une organisation publie sur sa propre entité : un `AggregateRating` porté par `Organization` ou `LocalBusiness` n'affiche **aucune étoile**. Rattachés au produit `SoftwareApplication`, ils redeviennent éligibles |
+| **Avis posés sur `/temoignages`** | Google exige que les avis balisés soient visibles sur la page qui les déclare. Les 8 témoignages y sont affichés ; `/solutions/certiffne` n'en affiche aucun, donc n'en déclare aucun |
+| **Aucun champ `offers`** | Les tarifs ne sont pas publics. Inventer un prix pour satisfaire le validateur produirait une donnée fausse ; Google se limite à un avertissement non bloquant |
+| **Fil d'Ariane dans les pages, pas les layouts** | Un `BreadcrumbList` dans `solutions/layout.tsx` s'appliquerait aussi aux pages produits, qui déclarent déjà le leur — deux fils d'Ariane concurrents sur une même page. Seul `contact/` passe par son layout, la page étant un composant client |
+| **Échappement des chevrons** | `JsonLd` convertit `<` en `<` : une réponse de FAQ contenant `</script>` refermerait sinon la balise et exposerait le reste du JSON en HTML |
+
+#### Reste à faire
+
+- **Valider avec le [test des résultats enrichis](https://search.google.com/test/rich-results)**
+  après déploiement. La validation faite ici porte sur la structure et la syntaxe du JSON, pas
+  sur les règles d'éligibilité de Google, qui ne se vérifient que sur une URL en ligne.
+- **Étoiles sur la page de conversion** : `/solutions/certiffne` ne peut pas afficher
+  d'`AggregateRating` tant qu'elle n'affiche pas les témoignages. Y ajouter le composant
+  `<Testimonials />` débloquerait les étoiles là où elles servent le plus.
 
 ### Sprint 3 — Performance
 - [ ] 12. Compresser la vidéo + `poster`

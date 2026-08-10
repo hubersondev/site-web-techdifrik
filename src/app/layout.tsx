@@ -4,7 +4,9 @@ import "./globals.css";
 import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
 import { MotionProvider } from "@/components/providers/motion-provider";
+import { JsonLd } from "@/components/seo/json-ld";
 import { siteConfig } from "@/lib/constants";
+import { localBusinessLd, organizationLd } from "@/lib/structured-data";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -66,51 +68,6 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
-const organizationLd = {
-  "@context": "https://schema.org",
-  "@type": "Organization",
-  name: siteConfig.name,
-  url: siteConfig.url,
-  logo: `${siteConfig.url}/images/logo_techdifrik.png`,
-  description: siteConfig.description,
-  email: siteConfig.contact.email,
-  telephone: siteConfig.contact.phone,
-  address: {
-    "@type": "PostalAddress",
-    streetAddress: "Cocody Riviera Palmeraie, Rue Ministre",
-    addressLocality: "Abidjan",
-    addressCountry: "CI",
-  },
-  sameAs: [siteConfig.social.linkedin, siteConfig.social.twitter, siteConfig.social.facebook],
-};
-
-const localBusinessLd = {
-  "@context": "https://schema.org",
-  "@type": "LocalBusiness",
-  "@id": `${siteConfig.url}#localbusiness`,
-  name: siteConfig.name,
-  image: `${siteConfig.url}/images/logo_techdifrik.png`,
-  url: siteConfig.url,
-  telephone: siteConfig.contact.phone,
-  email: siteConfig.contact.email,
-  priceRange: "$$",
-  address: {
-    "@type": "PostalAddress",
-    streetAddress: "Cocody Riviera Palmeraie, Rue Ministre",
-    addressLocality: "Abidjan",
-    addressCountry: "CI",
-  },
-  areaServed: { "@type": "Country", name: "Côte d'Ivoire" },
-  openingHoursSpecification: [
-    {
-      "@type": "OpeningHoursSpecification",
-      dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
-      opens: "08:00",
-      closes: "18:00",
-    },
-  ],
-};
-
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -119,14 +76,9 @@ export default function RootLayout({
   return (
     <html lang="fr">
       <body className={`${inter.variable} font-sans antialiased`}>
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationLd) }}
-        />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusinessLd) }}
-        />
+        {/* Identité de l'entreprise, présente sur toutes les pages. Les schémas
+            propres à chaque contenu (article, produit, FAQ) sont posés par les pages. */}
+        <JsonLd data={[organizationLd, localBusinessLd]} />
         <MotionProvider>
           <div className="relative flex min-h-screen flex-col">
             <Header />

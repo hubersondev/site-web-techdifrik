@@ -20,6 +20,8 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 import { motion } from "framer-motion"
 import { siteConfig } from "@/lib/constants"
 import { GridBackground } from "@/components/ui/grid-background"
+import { JsonLd } from "@/components/seo/json-ld"
+import { breadcrumbLd, faqPageLd, softwareApplicationLd } from "@/lib/structured-data"
 
 const features = [
   {
@@ -103,6 +105,24 @@ const faqs = [
 export default function CertifFNEPage() {
   return (
     <div className="min-h-screen">
+      <JsonLd
+        data={[
+          softwareApplicationLd({
+            name: "CertifFNE",
+            description:
+              "Interface entre les logiciels de facturation et la plateforme FNE de la DGI de Côte d'Ivoire, pour la certification électronique des factures.",
+            path: "/solutions/certiffne",
+            applicationCategory: "FinanceApplication",
+          }),
+          faqPageLd(faqs),
+          breadcrumbLd([
+            { name: "Accueil", path: "/" },
+            { name: "Nos solutions", path: "/solutions" },
+            { name: "CertifFNE", path: "/solutions/certiffne" },
+          ]),
+        ]}
+      />
+
       {/* Hero Section */}
       <section className="relative overflow-hidden bg-[#0a1628] py-20 md:py-32">
         <GridBackground />

@@ -2,6 +2,8 @@ import type { Metadata } from "next"
 import { siteConfig } from "@/lib/constants"
 import { buildMetadata } from "@/lib/seo"
 import { GridBackground } from "@/components/ui/grid-background"
+import { JsonLd } from "@/components/seo/json-ld"
+import { breadcrumbLd } from "@/lib/structured-data"
 
 export const metadata: Metadata = buildMetadata({
   title: "Politique de confidentialité",
@@ -12,6 +14,13 @@ export const metadata: Metadata = buildMetadata({
 export default function PolitiqueConfidentialitePage() {
   return (
     <div className="min-h-screen">
+      <JsonLd
+        data={breadcrumbLd([
+          { name: "Accueil", path: "/" },
+          { name: "Politique de confidentialité", path: "/politique-confidentialite" },
+        ])}
+      />
+
       {/* Hero Section */}
       <section className="relative overflow-hidden bg-[#0a1628] py-16 md:py-20">
         <GridBackground />

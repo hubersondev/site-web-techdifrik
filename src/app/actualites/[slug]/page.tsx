@@ -13,6 +13,8 @@ import {
   type ArticleBlock,
 } from "@/lib/articles";
 import { buildMetadata, truncateForMeta } from "@/lib/seo";
+import { JsonLd } from "@/components/seo/json-ld";
+import { blogPostingLd, breadcrumbLd } from "@/lib/structured-data";
 
 type PageParams = { slug: string };
 
@@ -42,6 +44,8 @@ export async function generateMetadata({
     path: `/actualites/${article.slug}`,
     ogType: "article",
     keywords: [article.category, "TECHDIFRIK", "actualités"],
+    article: { publishedTime: article.date, section: article.category },
+    ...(article.image && { image: { url: article.image, alt: article.title } }),
   });
 }
 
@@ -110,6 +114,17 @@ export default async function ArticlePage({
 
   return (
     <div className="min-h-screen">
+      <JsonLd
+        data={[
+          blogPostingLd(article),
+          breadcrumbLd([
+            { name: "Accueil", path: "/" },
+            { name: "Actualités", path: "/actualites" },
+            { name: article.title, path: `/actualites/${article.slug}` },
+          ]),
+        ]}
+      />
+
       <section className="relative overflow-hidden bg-[#0a1628] py-16 md:py-24">
         <GridBackground />
 

@@ -7,6 +7,8 @@ import { Testimonials } from "@/components/sections/testimonials"
 import { GridBackground } from "@/components/ui/grid-background"
 import { testimonials } from "@/lib/constants"
 import { buildMetadata } from "@/lib/seo"
+import { JsonLd } from "@/components/seo/json-ld"
+import { breadcrumbLd, softwareApplicationLd } from "@/lib/structured-data"
 
 export const metadata: Metadata = buildMetadata({
   title: "Témoignages clients",
@@ -17,6 +19,27 @@ export const metadata: Metadata = buildMetadata({
 export default function TemoignagesPage() {
   return (
     <div className="min-h-screen">
+      {/* Les avis sont rattachés à CertifFNE — le produit dont ils parlent — et posés
+          sur cette page parce que Google exige que les avis balisés y soient visibles.
+          Un AggregateRating porté par l'organisation elle-même serait ignoré : Google
+          écarte les avis qu'une entreprise publie sur sa propre entité. */}
+      <JsonLd
+        data={[
+          softwareApplicationLd({
+            name: "CertifFNE",
+            description:
+              "Solution de certification électronique des factures conforme aux exigences de la DGI de Côte d'Ivoire.",
+            path: "/solutions/certiffne",
+            applicationCategory: "FinanceApplication",
+            testimonials,
+          }),
+          breadcrumbLd([
+            { name: "Accueil", path: "/" },
+            { name: "Témoignages clients", path: "/temoignages" },
+          ]),
+        ]}
+      />
+
       {/* Hero */}
       <section className="relative overflow-hidden bg-[#0a1628] py-20 md:py-28">
         <GridBackground />

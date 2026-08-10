@@ -18,6 +18,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { motion } from "framer-motion"
 import { siteConfig } from "@/lib/constants"
 import { GridBackground } from "@/components/ui/grid-background"
+import { JsonLd } from "@/components/seo/json-ld"
+import { breadcrumbLd } from "@/lib/structured-data"
 
 const solutions = [
   {
@@ -98,6 +100,15 @@ const sectors = [
 export default function SolutionsPage() {
   return (
     <div className="min-h-screen">
+      {/* Posé sur la page et non sur solutions/layout.tsx : le layout couvrirait aussi
+          les pages produits, qui déclarent déjà leur propre fil d'Ariane. */}
+      <JsonLd
+        data={breadcrumbLd([
+          { name: "Accueil", path: "/" },
+          { name: "Nos solutions", path: "/solutions" },
+        ])}
+      />
+
       {/* Hero Section */}
       <section className="relative overflow-hidden bg-[#0a1628] py-20 md:py-32">
         <GridBackground />
