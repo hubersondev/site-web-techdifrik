@@ -12,7 +12,7 @@ import {
   type Article,
   type ArticleBlock,
 } from "@/lib/articles";
-import { buildMetadata } from "@/lib/seo";
+import { buildMetadata, truncateForMeta } from "@/lib/seo";
 
 type PageParams = { slug: string };
 
@@ -36,7 +36,9 @@ export async function generateMetadata({
   }
   return buildMetadata({
     title: article.title,
-    description: article.excerpt,
+    // Les excerpts sont écrits pour l'affichage et dépassent souvent la limite
+    // d'affichage de Google : on les tronque proprement, sauf description dédiée.
+    description: article.metaDescription ?? truncateForMeta(article.excerpt),
     path: `/actualites/${article.slug}`,
     ogType: "article",
     keywords: [article.category, "TECHDIFRIK", "actualités"],

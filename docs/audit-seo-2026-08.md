@@ -310,13 +310,28 @@ qu'un copier-coller.
 - [ ] 0.4 Créer la propriété Search Console (type « Domaine », DNS TXT)
 - [ ] 0.5 Soumettre le sitemap + demander l'indexation des pages clés
 
-### Sprint 1 — Impact fort / effort faible
-- [ ] 1. Corriger `buildMetadata` (og:image + twitter:image)
-- [ ] 2. Créer les images OG 1200×630
-- [ ] 3. Réécrire le H1 de l'accueil
-- [ ] 4. Uniformiser les titres
-- [ ] 5. Corriger les 2 ancres mortes du footer
-- [ ] 6. Raccourcir les descriptions > 160 car.
+### Sprint 1 — Impact fort / effort faible ✅ terminé le 10/08/2026
+- [x] 1. Corriger `buildMetadata` — `og:image` + `twitter:image` désormais sur **22/22 pages**
+      indexables (seul `_global-error` en est dépourvu, ce qui est attendu)
+- [x] 2. Image OG 1200×630 — générée par `src/app/opengraph-image.tsx` (`ImageResponse`), donc
+      aucun binaire à maintenir. Vérifiée : PNG 1200×630, 55 ko, rendu conforme à la charte
+- [x] 3. H1 de l'accueil — rendu final : *« Nous aidons votre entreprise à Digitaliser son
+      activité en Côte d'Ivoire »* (contre *« Nous aidons votre entreprise à »* seul)
+- [x] 4. Titres uniformisés — `title.absolute` dans `buildMetadata` : les pages solutions et les
+      9 articles portent à nouveau le suffixe de marque ; plus de duplication sur l'accueil
+- [x] 5. Ancres du footer — `id={service.id}` + `scroll-mt-24` : les **9** services sont
+      atteignables par ancre, `#maintenance` et `#formation` inclus
+- [x] 6. Descriptions — **0 page au-delà de 160 caractères** (22 pages vérifiées)
+
+#### Écarts constatés par rapport au plan initial
+
+| Constat | Détail |
+|---|---|
+| **7 descriptions concernées, pas 5** | `/solutions` (169) et `/actualites` (168) dépassaient aussi la limite ; l'estimation initiale ne retenait que les cas les plus flagrants |
+| **6 articles hors limite** | Non identifié au départ : les articles tirent leur description de leur `excerpt`, écrit pour l'affichage. Traité par `truncateForMeta()` (coupe sur frontière de mot) plus un champ optionnel `metaDescription` pour un override éditorial |
+| **Mesures initiales surestimées** | Les longueurs de l'audit (183, 218…) étaient comptées en **octets** : en UTF-8, chaque accent français en pèse deux. Les valeurs réelles en caractères étaient inférieures d'environ 5 à 10 %. Les dépassements restaient réels, mais moins amples qu'annoncé. Mesure exacte désormais faite en Unicode |
+| **`opengraph-image.tsx` seul ne suffit pas** | L'hypothèse initiale — le fichier est hérité par toutes les routes — s'est révélée fausse : dès qu'une page redéclare `openGraph`, Next remplace l'objet du parent, images comprises. Constaté au build (image présente sur `/` uniquement), corrigé par une déclaration explicite dans `buildMetadata` |
+| **11 titres dépassent 60 caractères** | Effet partiel de l'action 4 : le suffixe ajoute 13 caractères. Choix assumé — Google tronque la fin du titre, donc c'est le suffixe de marque qui disparaît, jamais les mots-clés placés en tête. Reste 9 titres d'articles longs par rédaction (77 à 103 car.), à traiter éditorialement si souhaité |
 
 ### Sprint 2 — Données structurées
 - [ ] 7. JSON-LD `Article` sur les articles

@@ -11,7 +11,9 @@ const inter = Inter({
   variable: "--font-inter",
 });
 
-const OG_IMAGE = "/images/og-image.png";
+// Les balises og:image / twitter:image proviennent de src/app/opengraph-image.tsx
+// (convention Next.js, héritée par toutes les routes). Ne pas les redéclarer ici :
+// l'ancienne valeur pointait vers /images/og-image.png, un fichier absent du dépôt.
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
@@ -45,13 +47,11 @@ export const metadata: Metadata = {
     title: siteConfig.name,
     description: siteConfig.description,
     siteName: siteConfig.name,
-    images: [{ url: OG_IMAGE, width: 1200, height: 630, alt: siteConfig.name }],
   },
   twitter: {
     card: "summary_large_image",
     title: siteConfig.name,
     description: siteConfig.description,
-    images: [OG_IMAGE],
   },
   robots: {
     index: true,

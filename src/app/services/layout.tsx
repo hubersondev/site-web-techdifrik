@@ -4,7 +4,7 @@ import { buildMetadata } from "@/lib/seo";
 export const metadata: Metadata = buildMetadata({
   title: "Nos services IT",
   description:
-    "Développement logiciel sur mesure, cloud, cybersécurité, intégration ERP, business intelligence : nos services IT pour digitaliser votre entreprise en Côte d'Ivoire.",
+    "Développement sur mesure, cloud, cybersécurité, intégration ERP et business intelligence : nos services IT pour digitaliser votre entreprise.",
   path: "/services",
   keywords: ["développement logiciel", "cloud", "cybersécurité", "ERP", "business intelligence", "Abidjan"],
 });

@@ -4,7 +4,7 @@ import { buildMetadata } from "@/lib/seo";
 export const metadata: Metadata = buildMetadata({
   title: "Nos solutions",
   description:
-    "Découvrez les solutions logicielles TECHDIFRIK : CertifFNE pour la conformité FNE, Logafrik et autres produits pour digitaliser votre activité en Côte d'Ivoire.",
+    "Les solutions logicielles TECHDIFRIK : CertifFNE pour la conformité FNE, LOGAFRIK pour le transport et GESTAVI pour l'aviculture.",
   path: "/solutions",
 });
 

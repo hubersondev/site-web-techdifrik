@@ -50,8 +50,13 @@ export default function ServicesPage() {
         <div className="container mx-auto px-4">
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {services.map((service, index) => (
+              // `id` rend chaque service atteignable par ancre : le footer pointe
+              // vers /services#maintenance et #formation, qui ne menaient nulle part.
+              // `scroll-mt-24` empêche le header collant de masquer la cible.
               <motion.div
                 key={service.id}
+                id={service.id}
+                className="scroll-mt-24"
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}

@@ -11,9 +11,11 @@ import { buildMetadata } from "@/lib/seo"
 
 export const metadata: Metadata = buildMetadata({
   title: "TECHDIFRIK — Transformation digitale en Côte d'Ivoire",
-  description: "Solutions IT pour entreprises : développement logiciel, cloud, cybersécurité, CertifFNE pour la conformité FNE. Basés à Abidjan, nous accompagnons votre transformation digitale.",
+  description: "Solutions IT sur mesure : développement logiciel, cloud, cybersécurité et CertifFNE pour la conformité FNE. Basés à Abidjan, Côte d'Ivoire.",
   path: "/",
   keywords: ["transformation digitale", "IT Côte d'Ivoire", "CertifFNE", "cloud Abidjan", "cybersécurité"],
+  // Le titre porte déjà la marque : le suffixe produirait « … | TECHDIFRIK » en double.
+  brandSuffix: false,
 })
 
 export default function Home() {

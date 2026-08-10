@@ -107,35 +107,33 @@ export function Hero() {
               <span className="text-white text-sm font-medium">Leader de la transformation digitale</span>
             </motion.div>
 
-            {/* Main heading */}
-            <div className="space-y-4">
-              <motion.h1
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.4 }}
-                className="text-4xl sm:text-5xl md:text-6xl font-bold text-white leading-tight"
-              >
-                Nous aidons votre entreprise à
-              </motion.h1>
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.5 }}
-                className="h-16 sm:h-20 md:h-24 overflow-hidden"
-              >
+            {/* Main heading — le mot animé et le complément géographique font
+                partie du h1 : isolés dans des éléments voisins, ils privaient le
+                titre principal du site de tout mot-clé exploitable. */}
+            <motion.h1
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.4 }}
+              className="space-y-4 text-4xl sm:text-5xl md:text-6xl font-bold text-white leading-tight"
+            >
+              <span className="block">Nous aidons votre entreprise à</span>
+              <span className="block h-16 sm:h-20 md:h-24 overflow-hidden">
                 <motion.span
                   key={currentWord}
                   initial={{ y: 50, opacity: 0 }}
                   animate={{ y: 0, opacity: 1 }}
                   exit={{ y: -50, opacity: 0 }}
                   transition={{ duration: 0.5 }}
-                  className="block text-4xl sm:text-5xl md:text-6xl font-bold"
+                  className="block"
                   style={{ color: '#FF6B00' }}
                 >
                   {techWords[currentWord]}
                 </motion.span>
-              </motion.div>
-            </div>
+              </span>
+              <span className="block text-2xl sm:text-3xl md:text-4xl text-gray-300">
+                son activité en Côte d&apos;Ivoire
+              </span>
+            </motion.h1>
 
             {/* Description */}
             <motion.p

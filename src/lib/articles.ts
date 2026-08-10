@@ -15,6 +15,11 @@ export type Article = {
   slug: string;
   title: string;
   excerpt: string;
+  /**
+   * Meta description dédiée. Facultative : à défaut, l'`excerpt` est repris et
+   * tronqué à 155 caractères. À renseigner quand la troncature coupe mal le sens.
+   */
+  metaDescription?: string;
   date: string;
   dateLabel: string;
   readTime: string;
