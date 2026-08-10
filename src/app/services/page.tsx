@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { motion } from "framer-motion"
 import { GridBackground } from "@/components/ui/grid-background"
+import { RelatedSolutions } from "@/components/sections/related-solutions"
 import { JsonLd } from "@/components/seo/json-ld"
 import { breadcrumbLd } from "@/lib/structured-data"
 import { services } from "@/lib/services"
@@ -224,6 +225,11 @@ export default function ServicesPage() {
           </div>
         </div>
       </section>
+
+      <RelatedSolutions
+        title="Nos produits prêts à l'emploi"
+        subtitle="Au-delà du sur-mesure, trois logiciels déjà éprouvés par nos clients."
+      />
 
       {/* CTA Section */}
       <section className="py-20">

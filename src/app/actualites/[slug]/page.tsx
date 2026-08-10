@@ -14,6 +14,7 @@ import {
 } from "@/lib/articles";
 import { buildMetadata, truncateForMeta } from "@/lib/seo";
 import { JsonLd } from "@/components/seo/json-ld";
+import { RelatedSolutions } from "@/components/sections/related-solutions";
 import { blogPostingLd, breadcrumbLd } from "@/lib/structured-data";
 
 type PageParams = { slug: string };
@@ -171,6 +172,12 @@ export default async function ArticlePage({
           </div>
         </div>
       </article>
+
+      <RelatedSolutions
+        title="Nos solutions logicielles"
+        subtitle="Les produits TECHDIFRIK qui répondent aux enjeux évoqués dans nos articles."
+        background="light"
+      />
 
       {related.length > 0 && (
         <RelatedArticlesSection related={related} />

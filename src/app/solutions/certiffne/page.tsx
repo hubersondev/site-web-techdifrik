@@ -20,6 +20,7 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 import { motion } from "framer-motion"
 import { siteConfig } from "@/lib/constants"
 import { GridBackground } from "@/components/ui/grid-background"
+import { RelatedSolutions } from "@/components/sections/related-solutions"
 import { JsonLd } from "@/components/seo/json-ld"
 import { breadcrumbLd, faqPageLd, softwareApplicationLd } from "@/lib/structured-data"
 
@@ -395,6 +396,12 @@ export default function CertifFNEPage() {
           </motion.div>
         </div>
       </section>
+
+      <RelatedSolutions
+        currentSlug="certiffne"
+        title="Nos autres solutions"
+        subtitle="D'autres logiciels métier édités par TECHDIFRIK."
+      />
 
       {/* CTA Section */}
       <section className="py-20">

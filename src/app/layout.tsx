@@ -6,6 +6,7 @@ import { Footer } from "@/components/layout/footer";
 import { MotionProvider } from "@/components/providers/motion-provider";
 import { JsonLd } from "@/components/seo/json-ld";
 import { siteConfig } from "@/lib/constants";
+import { isPreviewDeployment } from "@/lib/env";
 import { localBusinessLd, organizationLd } from "@/lib/structured-data";
 
 const inter = Inter({
@@ -41,7 +42,15 @@ export const metadata: Metadata = {
   creator: siteConfig.name,
   applicationName: siteConfig.name,
   formatDetection: { telephone: true, email: true, address: true },
-  alternates: { canonical: siteConfig.url },
+  alternates: {
+    canonical: siteConfig.url,
+    // Rend le flux détectable par les agrégateurs sans passer par la page actualités.
+    types: {
+      "application/rss+xml": [
+        { url: "/rss.xml", title: `${siteConfig.name} — Actualités` },
+      ],
+    },
+  },
   openGraph: {
     type: "website",
     locale: "fr_CI",
@@ -55,11 +64,15 @@ export const metadata: Metadata = {
     title: siteConfig.name,
     description: siteConfig.description,
   },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: { index: true, follow: true, "max-image-preview": "large" },
-  },
+  // Les URL de preview dupliqueraient le site de production : elles sont exclues
+  // de l'index. Le défaut reste « indexable » — voir isPreviewDeployment.
+  robots: isPreviewDeployment
+    ? { index: false, follow: false }
+    : {
+        index: true,
+        follow: true,
+        googleBot: { index: true, follow: true, "max-image-preview": "large" },
+      },
 };
 
 export const viewport: Viewport = {

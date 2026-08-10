@@ -218,10 +218,10 @@ Conséquence : le PageRank interne ne circule pas vers les pages qui doivent con
 | # | Point | Détail |
 |---|---|---|
 | 4.1 | Descriptions tronquées | Limite Google ~155-160 car. : `/solutions/gestavi` 218, `/solutions/logafrik` 209, `/` 183, `/a-propos` 179, `/services` 175 |
-| 4.2 | Pas de `manifest.webmanifest` | — |
-| 4.3 | Pas de flux RSS/Atom | Sur `/actualites` |
-| 4.4 | OG article incomplet | `ogType: "article"` sans `article:published_time`, `article:author`, `article:section` |
-| 4.5 | Directive `Host:` non standard | `src/app/robots.ts:16` — héritage Yandex, ignorée par Google |
+| 4.2 | ~~Pas de `manifest.webmanifest`~~ | ✅ Sprint 4 |
+| 4.3 | ~~Pas de flux RSS/Atom~~ | ✅ Sprint 4 — `/rss.xml`, déclaré en `alternate` sur 22 pages |
+| 4.4 | ~~OG article incomplet~~ | ✅ Sprint 2 |
+| 4.5 | ~~Directive `Host:` non standard~~ | ✅ Sprint 4 — retirée |
 | 4.6 | ~~`siteConfig.url` en dur~~ | **Reclassé en §2.0 — problème critique bloquant, et non mineur.** Reste valable pour la partie « garde `noindex` hors production » |
 | 4.7 | Assets de template inutilisés | 5 SVG dans `public/` : `next.svg`, `vercel.svg`, `file.svg`, `globe.svg`, `window.svg` |
 
@@ -229,22 +229,40 @@ Conséquence : le PageRank interne ne circule pas vers les pages qui doivent con
 
 ## 5. Notation détaillée
 
+### État initial (10/08/2026, avant travaux)
+
 | Dimension | Note | Pondération | Commentaire |
 |---|---|---|---|
-| Technique & indexabilité | **8/20** | 20 % | Outillage excellent (SSG, sitemap, robots) mais **canoniques vers un domaine mort** (§2.0) → indexation bloquée |
+| Technique & indexabilité | 8/20 | 20 % | Outillage excellent (SSG, sitemap, robots) mais **canoniques vers un domaine mort** (§2.0) → indexation bloquée |
 | Métadonnées | 12/20 | 25 % | Bien rédigées mais `og:image` mort partout |
-| Données structurées | ~~8/20~~ **18/20** | 15 % | Sprint 2 : BlogPosting, FAQPage, BreadcrumbList, SoftwareApplication, Review posés |
+| Données structurées | 8/20 | 15 % | Base locale seule, tout le reste manquant |
 | Contenu & sémantique | 14/20 | 25 % | Riche, mais H1 accueil vide et maillage plat |
-| Performance | ~~11/20~~ **17/20** | 15 % | Sprint 3 : `public/` réduit de 72 %, vidéo hors du chemin critique |
+| Performance | 11/20 | 15 % | Bonnes pratiques annulées par 16 Mo + 3,7 Mo |
 | **Total pondéré** | **11,0/20** | **100 %** | **≈ 55/100** |
 
-**Lecture** : les fondations techniques sont bien construites — SSG, sitemap dynamique, `next/image`
-généralisé, JSON-LD local. Mais elles sont **neutralisées par une seule ligne de configuration**
-(§2.0) qui rend le site inindexable. C'est une bonne nouvelle sur le fond : le potentiel réel du
-site est très supérieur à sa note, et la correction la plus rentable coûte un caractère de plus
-qu'un copier-coller.
+### Après les sprints 0 à 4
 
-**Trajectoire attendue** : 55 → ~72 (Sprint 0+1) → ~84 (Sprint 2) → ~91 (Sprint 3).
+| Dimension | Avant | Après | Ce qui a changé |
+|---|---|---|---|
+| Technique & indexabilité | 8/20 | **18/20** | Domaine canonique corrigé, garde `noindex` sur les previews, URL externalisée, RSS, manifest |
+| Métadonnées | 12/20 | **17/20** | `og:image` sur 22 pages, titres uniformisés, descriptions sous 160 car. |
+| Données structurées | 8/20 | **18/20** | BlogPosting, FAQPage, BreadcrumbList, SoftwareApplication, Review |
+| Contenu & sémantique | 14/20 | **17/20** | H1 d'accueil porteur, maillage contextuel sur 13 pages, ancres réparées |
+| Performance | 11/20 | **17/20** | `public/` réduit de 72 %, vidéo hors du chemin critique |
+| **Total pondéré** | **11,0/20** | **17,4/20** | **55 → ≈ 87/100** |
+
+> Ces notes portent sur ce qui est **vérifiable dans le code et le HTML généré**. Elles ne
+> préjugent ni du positionnement réel, ni des scores Core Web Vitals de terrain, ni de
+> l'éligibilité aux résultats enrichis — trois choses qui ne se mesurent qu'en ligne, sur
+> plusieurs semaines. Voir « Reste à faire » de chaque sprint.
+
+**Lecture de l'état initial** : les fondations techniques étaient bien construites — SSG, sitemap
+dynamique, `next/image` généralisé, JSON-LD local. Mais elles étaient **neutralisées par une seule
+ligne de configuration** (§2.0) qui rendait le site inindexable. Le potentiel réel du site était
+donc très supérieur à sa note, et la correction la plus rentable a coûté une ligne.
+
+**Deux actions restent bloquantes et hors code** : déployer (la correction du domaine n'a aucun
+effet tant qu'elle n'est pas en ligne), puis créer la propriété Search Console — voir Sprint 0.
 
 ---
 
@@ -418,11 +436,50 @@ que l'utilisateur ne lance la lecture, sur les deux pages concernées.
 - **Mesurer sur PageSpeed Insights** après déploiement : les gains décrits ici sont des poids de
   fichiers, pas des scores Core Web Vitals, qui dépendent aussi du réseau et du terrain (CrUX).
 
-### Sprint 4 — Contenu & autorité
-- [ ] 15. Maillage interne contextuel
-- [ ] 16. Flux RSS + manifest
-- [ ] 17. `NEXT_PUBLIC_SITE_URL` + garde `noindex`
-- [ ] 18. Search Console + Business Profile
+### Sprint 4 — Contenu & autorité ✅ terminé le 10/08/2026
+- [x] 15. Maillage interne contextuel — composant `RelatedSolutions` posé sur `/services`, les
+      3 pages produits (en excluant la courante) et les 9 articles, soit **13 pages**
+- [x] 16. Flux RSS (`/rss.xml`) + `manifest.webmanifest` avec icônes 192, 512 et maskable
+- [x] 17. `NEXT_PUBLIC_SITE_URL` + garde `noindex` sur les previews
+- [ ] 18. Google Business Profile — action hors code, à faire par l'équipe
+
+#### Maillage : effet mesuré
+
+Nombre de liens vers les pages produits, relevé sur le HTML généré (le pied de page en
+apportait un par cible, et c'était le seul) :
+
+| Page | Avant | Après |
+|---|---|---|
+| `/services` | 1 par produit | **2** par produit |
+| Chaque article (×9) | 1 par produit | **2** par produit |
+| `/solutions/certiffne` | 1 | **2** vers LOGAFRIK et GESTAVI |
+| `/solutions/logafrik` | 1 | **2** vers CertifFNE et GESTAVI |
+| `/solutions/gestavi` | 1 | **2** vers CertifFNE et LOGAFRIK |
+
+Un référentiel partagé (`src/lib/solutions.ts`) porte les métadonnées de lien.
+`solutions/page.tsx` conserve son propre tableau, plus riche (fonctionnalités, couleurs,
+badges) : les deux besoins diffèrent, et le fusionner imposait de retoucher la grille de
+présentation sans bénéfice SEO.
+
+#### Garde d'indexation : vérifiée par build comparatif
+
+| Contexte | `meta robots` | `robots.txt` |
+|---|---|---|
+| Build normal | `index, follow` | `Allow: /` + sitemap |
+| `VERCEL_ENV=preview` | `noindex, nofollow` | `Disallow: /` |
+
+La condition porte sur la **préproduction** et non sur la production : le défaut reste
+« indexable ». Tester `VERCEL_ENV === "production"` aurait basculé en `noindex` tout
+hébergement sans cette variable — un VPS, par exemple — panne coûteuse et longue à détecter.
+`NEXT_PUBLIC_SITE_ENV=preview` permet le même verrouillage hors Vercel.
+
+Surcharge d'URL vérifiée : `NEXT_PUBLIC_SITE_URL="https://recette.exemple.ci/"` se propage aux
+canoniques et au sitemap, barre oblique finale normalisée.
+
+#### Nettoyage au passage
+
+La directive `Host:` du `robots.txt` (point 4.5, non standard et ignorée par Google) a été
+retirée.
 
 ---
 

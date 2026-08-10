@@ -98,7 +98,15 @@ export function buildMetadata({
     title: { absolute: fullTitle },
     description,
     keywords,
-    alternates: { canonical: url },
+    // `types` doit figurer ici et pas seulement dans le layout racine : toute page
+    // qui redéclare `alternates` remplace l'objet du parent, et la déclaration du
+    // flux disparaîtrait — même mécanisme que pour les images OpenGraph.
+    alternates: {
+      canonical: url,
+      types: {
+        "application/rss+xml": [{ url: "/rss.xml", title: `${siteConfig.name} — Actualités` }],
+      },
+    },
     openGraph,
     twitter: {
       card: "summary_large_image",
