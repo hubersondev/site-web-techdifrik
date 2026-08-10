@@ -176,8 +176,15 @@ public/images/about/notre-mission.png 1,8 Mo
 (comparaison : les 9 images /services en WebP = 748 Ko au total)
 ```
 
-- La vidéo de **16 Mo** (`src/components/sections/video-presentation.tsx:61`) n'a pas d'attribut `poster`. Même avec `preload="metadata"`, le LCP mobile en souffre sur réseau ivoirien.
+- La vidéo de **16 Mo** (`src/components/sections/video-presentation.tsx:61`) n'a pas d'attribut `poster`, et est référencée sur **deux** pages : l'accueil et `/solutions/certiffne`.
 - **3,7 Mo de PNG** sur `/a-propos`, alors que tout le reste du site est déjà optimisé en WebP — incohérence évidente.
+
+> **Correction du 10/08/2026** — La formulation initiale (« 16 Mo chargés sur l'accueil ») était
+> inexacte : `preload="metadata"` ne télécharge que l'en-tête du fichier, pas les 16 Mo. Le poids
+> pesait donc sur les visiteurs qui lançaient la lecture, et non sur le chargement initial. Le
+> problème restait réel — un poster manquant et 16 Mo pour 77 s de vidéo affichée dans un cadre de
+> quelques centaines de pixels — mais son effet sur le LCP était surestimé. Le gain de performance
+> le plus certain venait des PNG de `/a-propos`, visibles au scroll.
 
 ---
 
@@ -228,7 +235,7 @@ Conséquence : le PageRank interne ne circule pas vers les pages qui doivent con
 | Métadonnées | 12/20 | 25 % | Bien rédigées mais `og:image` mort partout |
 | Données structurées | ~~8/20~~ **18/20** | 15 % | Sprint 2 : BlogPosting, FAQPage, BreadcrumbList, SoftwareApplication, Review posés |
 | Contenu & sémantique | 14/20 | 25 % | Riche, mais H1 accueil vide et maillage plat |
-| Performance | 11/20 | 15 % | Bonnes pratiques annulées par 16 Mo + 3,7 Mo |
+| Performance | ~~11/20~~ **17/20** | 15 % | Sprint 3 : `public/` réduit de 72 %, vidéo hors du chemin critique |
 | **Total pondéré** | **11,0/20** | **100 %** | **≈ 55/100** |
 
 **Lecture** : les fondations techniques sont bien construites — SSG, sitemap dynamique, `next/image`
@@ -369,10 +376,47 @@ Vérification : **0 bloc JSON invalide** sur les 23 pages générées (parsing a
   d'`AggregateRating` tant qu'elle n'affiche pas les témoignages. Y ajouter le composant
   `<Testimonials />` débloquerait les étoiles là où elles servent le plus.
 
-### Sprint 3 — Performance
-- [ ] 12. Compresser la vidéo + `poster`
-- [ ] 13. Convertir les PNG de `/a-propos` en WebP
-- [ ] 14. Purger les SVG inutilisés
+### Sprint 3 — Performance ✅ terminé le 10/08/2026
+- [x] 12. Vidéo — **16,7 Mo → 5,0 Mo** (−68 %), plus un poster de 25 ko et `preload="none"`
+- [x] 13. PNG de `/a-propos` — **3,62 Mo → 126 ko** (−96,5 %)
+- [x] 14. Purge des 5 SVG de template (3,3 ko)
+
+**Poids de `public/` : 22,6 Mo → 6,4 Mo (−72 %).**
+
+| Fichier | Avant | Après | Gain |
+|---|---|---|---|
+| `video_certiffne.mp4` | 16 671 688 o | 5 280 456 o | −68,3 % |
+| `poster-certiffne.webp` | — | 24 838 o | *(nouveau)* |
+| `notre-mission` | 1 865 915 o (PNG) | 48 186 o (WebP) | −97,4 % |
+| `notre-vision` | 1 928 073 o (PNG) | 80 532 o (WebP) | −95,8 % |
+| 5 SVG de template | 3 314 o | 0 | −100 % |
+
+#### Choix d'encodage
+
+La vidéo a été ré-encodée en **H.264 540×960, CRF 28, `+faststart`**, audio AAC 96 kb/s.
+
+Le calibrage vient de la taille d'affichage réelle, non du format source. La vidéo est en 9:16
+dans un conteneur `aspect-video` (16:9) avec `object-contain` : elle n'occupe donc que **~32 % de
+la largeur** du cadre, soit environ 190×340 px sur desktop et 108×193 px sur mobile. Servir du
+1080×1920 pour un tel affichage était le vrai gaspillage — davantage que le débit binaire.
+Contrôle visuel effectué à la taille d'affichage : aucune différence perceptible avec l'original.
+
+Deux pistes écartées :
+- **VP9/WebM** — testé en 720×1280 CRF 34 : **9,9 Mo**, soit près du double du H.264 retenu, pour
+  un encodage bien plus lent. Sans intérêt sur ce contenu.
+- **Cible de 2-3 Mo annoncée au plan** — irréaliste pour 77 s de vidéo réelle filmée : cela
+  imposerait un débit d'environ 300 kb/s, avec des artefacts visibles. 5 Mo est le bon compromis.
+
+`preload="none"` est en réalité le levier décisif : plus aucun octet de vidéo n'est demandé avant
+que l'utilisateur ne lance la lecture, sur les deux pages concernées.
+
+#### Reste à faire
+
+- **Le cadre 16:9 gâche 68 % de son espace** pour une vidéo verticale. Un conteneur
+  `aspect-[9/16]` à largeur contenue afficherait la vidéo bien plus grande, sans bandes vides.
+  C'est un changement de design, laissé à l'appréciation de l'équipe.
+- **Mesurer sur PageSpeed Insights** après déploiement : les gains décrits ici sont des poids de
+  fichiers, pas des scores Core Web Vitals, qui dépendent aussi du réseau et du terrain (CrUX).
 
 ### Sprint 4 — Contenu & autorité
 - [ ] 15. Maillage interne contextuel

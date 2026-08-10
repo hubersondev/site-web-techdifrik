@@ -199,10 +199,11 @@ export default function CertifFNEPage() {
             <div className="relative aspect-video bg-gradient-to-br from-[#0a1628] to-[#155A36] rounded-2xl overflow-hidden border-4 border-[#155A36]/30 shadow-2xl">
               <video
                 src="/videos/video_certiffne.mp4"
+                poster="/images/videos/poster-certiffne.webp"
                 className="absolute inset-0 w-full h-full object-contain bg-[#0a1628]"
                 controls
                 playsInline
-                preload="metadata"
+                preload="none"
               >
                 Votre navigateur ne prend pas en charge la lecture vidéo.
               </video>

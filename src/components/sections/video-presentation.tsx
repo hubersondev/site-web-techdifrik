@@ -58,12 +58,16 @@ export function VideoPresentation() {
             className="relative"
           >
             <div className="relative aspect-video bg-gradient-to-br from-[#0a1628] to-[#155A36]/80 rounded-2xl overflow-hidden">
+              {/* `preload="none"` : rien n'est téléchargé avant que l'utilisateur ne
+                  lance la lecture. C'est ce qui sort la vidéo du chemin critique — le
+                  poster de 28 ko suffit à l'affichage initial. */}
               <video
                 src="/videos/video_certiffne.mp4"
+                poster="/images/videos/poster-certiffne.webp"
                 className="absolute inset-0 w-full h-full object-contain bg-[#0a1628]"
                 controls
                 playsInline
-                preload="metadata"
+                preload="none"
               >
                 Votre navigateur ne prend pas en charge la lecture vidéo.
               </video>

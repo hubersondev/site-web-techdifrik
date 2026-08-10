@@ -205,7 +205,7 @@ export default function AProposPage() {
               <Card className="h-full overflow-hidden border-0 shadow-md hover:shadow-xl transition-shadow rounded-2xl bg-white pt-0">
                 <div className="relative w-full aspect-[16/10]">
                   <Image
-                    src="/images/about/notre-mission.png"
+                    src="/images/about/notre-mission.webp"
                     alt="Notre mission"
                     fill
                     className="object-cover"
@@ -239,7 +239,7 @@ export default function AProposPage() {
               <Card className="h-full overflow-hidden border-0 shadow-md hover:shadow-xl transition-shadow rounded-2xl bg-white pt-0">
                 <div className="relative w-full aspect-[16/10]">
                   <Image
-                    src="/images/about/notre-vision.png"
+                    src="/images/about/notre-vision.webp"
                     alt="Notre vision"
                     fill
                     className="object-cover"
