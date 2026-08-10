@@ -1,0 +1,358 @@
+# Audit SEO — Site TECHDIFRIK
+
+> **Date de l'audit** : 10 août 2026
+> **Méthode** : analyse du code source **et** du HTML réellement généré par `npm run build` (30 pages prérendues), afin de juger le rendu effectif et non les intentions du code.
+> **Version auditée** : Next.js 16.2.3 (App Router, Turbopack) — commit `e6c9464`
+> **Note globale** : **55 / 100** (11,0/20)
+>
+> ⚠️ **Révision du 10/08/2026** — La vérification DNS/production a révélé un blocage d'indexation
+> majeur (§2.0) initialement sous-estimé et classé en point mineur. Note révisée de 64 à 55/100.
+
+---
+
+## Sommaire
+
+- [1. Points forts](#1-points-forts)
+- [2. Problèmes critiques](#2-problèmes-critiques)
+- [3. Problèmes majeurs](#3-problèmes-majeurs)
+- [4. Points mineurs](#4-points-mineurs)
+- [5. Notation détaillée](#5-notation-détaillée)
+- [6. Plan d'amélioration priorisé](#6-plan-damélioration-priorisé)
+- [7. Suivi d'avancement](#7-suivi-davancement)
+
+---
+
+## 1. Points forts
+
+| Élément | État | Détail |
+|---|---|---|
+| Métadonnées par page | ✅ | Les 13 pages ont un `title` + `description` rédigés à la main |
+| URL canoniques | ✅ | Absolues et correctes sur toutes les pages |
+| `sitemap.xml` | ✅ | Dynamique : 12 routes statiques + 9 articles (`src/app/sitemap.ts`) |
+| `robots.txt` | ✅ | Généré, `/api/` et `/_next/` bloqués, sitemap déclaré |
+| Rendu | ✅ | 30 pages en SSG → HTML complet pour les crawlers |
+| Images | ✅ | `next/image` partout, **0 balise `<img>` brute**, `sizes` + `priority` renseignés |
+| Attributs `alt` | ✅ | Présents sur les 10 images du site |
+| Structure Hn | ✅ | Exactement 1 `<h1>` par page, hiérarchie h2/h3 cohérente |
+| Polices | ✅ | `next/font` (Inter) → aucun CLS de police |
+| Divers | ✅ | `lang="fr"`, HSTS, en-têtes de sécurité, `compress: true` |
+| JSON-LD | ⚠️ | `Organization` + `LocalBusiness` présents (bonne base SEO local Abidjan) |
+
+---
+
+## 2. Problèmes critiques
+
+### 2.0 — 🚨 BLOQUANT : les canoniques pointent vers un domaine qui n'existe pas
+
+**C'est le problème le plus grave du site. Il empêche purement et simplement l'indexation.**
+
+Vérifications effectuées le 10/08/2026 :
+
+```
+# Résolution DNS
+techdifrik.ci        → AUCUNE RÉSOLUTION (timeout, pas d'enregistrement)
+www.techdifrik.ci    → AUCUNE RÉSOLUTION
+techdifrik.com       → 216.198.79.1        (IP Vercel)
+www.techdifrik.com   → 216.198.79.65 / 64.29.17.65  (IP Vercel)
+
+# En-têtes de production
+$ curl -I https://techdifrik.com
+HTTP/1.1 308 Permanent Redirect
+Location: https://www.techdifrik.com/
+Server: Vercel
+
+# HTML RÉELLEMENT SERVI en production sur www.techdifrik.com
+<title>TECHDIFRIK — Transformation digitale en Côte d'Ivoire</title>
+rel="canonical" href="https://techdifrik.ci"        ← domaine mort
+property="og:url" content="https://techdifrik.ci"   ← domaine mort
+```
+
+**Diagnostic** : le site est en production sur **`https://www.techdifrik.com`** (Vercel), mais
+`src/lib/constants.ts:4` déclare `url: "https://techdifrik.ci"`. Comme `src/app/layout.tsx:20`
+alimente `metadataBase` depuis cette constante, **la valeur erronée se propage à tout le SEO** :
+canoniques, `og:url`, `sitemap.xml` et `robots.txt`.
+
+**Conséquences concrètes :**
+
+1. **Non-indexation** — Sur chaque page de `www.techdifrik.com`, Google lit une canonique qui
+   désigne `techdifrik.ci`. Il suit cette instruction, tente d'explorer `techdifrik.ci`, et échoue
+   au DNS. Statut GSC attendu : *« URL envoyée avec balise canonical d'exclusion »* ou
+   *« Page en double, Google n'a pas choisi la même URL canonique »* → **les pages ne s'indexent pas**.
+2. **Sitemap rejeté par la Search Console** — Un `sitemap.xml` listant des URL `techdifrik.ci`
+   soumis dans une propriété `techdifrik.com` déclenche l'erreur *« Le sitemap contient des URL
+   non autorisées »*. La soumission échoue tant que ce n'est pas corrigé.
+3. **Partages sociaux cassés** — `og:url` pointe vers un domaine mort, en plus de l'absence
+   d'`og:image` (§2.1).
+
+**Correction** : une seule ligne, `src/lib/constants.ts:4` →
+`url: "https://www.techdifrik.com"` (avec `www`, puisque la production redirige `techdifrik.com`
+vers `www.techdifrik.com` en 308). Puis redéployer.
+
+> **Décision préalable requise** : si `techdifrik.ci` est le domaine cible à terme, il faut
+> l'acheter/configurer et planifier une migration propre (301 de `.com` vers `.ci`, changement
+> d'adresse dans GSC). En attendant, la canonique **doit** désigner le domaine réellement en ligne.
+
+**Fichiers concernés** : `src/lib/constants.ts:4` (→ propagation vers `src/app/layout.tsx`,
+`src/app/sitemap.ts`, `src/app/robots.ts`, `src/lib/seo.ts`)
+
+---
+
+### 2.1 — `og:image` absent sur 100 % des pages
+
+Le HTML généré ne contient **aucune** balise `og:image` ni `twitter:image`, sur aucune page :
+
+```
+/ → og:title, og:description, og:url, og:site_name, og:locale, og:type ... et rien d'autre
+```
+
+**Cause** : `src/lib/seo.ts:24` redéclare l'objet `openGraph` complet. Next.js **ne fusionne pas** les sous-objets de metadata entre layout parent et page enfant — l'objet enfant écrase intégralement celui de `src/app/layout.tsx:44`, y compris son tableau `images`.
+
+**Cause aggravante** : `/images/og-image.png`, référencé en `src/app/layout.tsx:16`, **n'existe pas dans `public/`**. Même sans le bug d'écrasement, l'image renverrait un 404.
+
+**Impact** : tout partage sur WhatsApp, LinkedIn ou Facebook affiche un lien nu, sans visuel. C'est le canal d'acquisition principal en Côte d'Ivoire — perte de CTR social très lourde, pour deux corrections triviales.
+
+**Fichiers concernés** : `src/lib/seo.ts`, `src/app/layout.tsx`, `public/images/`
+
+---
+
+### 2.2 — Le `<h1>` de la page d'accueil ne contient aucun mot-clé
+
+`src/components/sections/hero.tsx:112` :
+
+```
+<h1>Nous aidons votre entreprise à</h1>
+```
+
+Le mot rotatif (« digitaliser… ») est placé dans un `<motion.span>` **hors** du `h1`. Le signal sémantique le plus fort du site — le H1 de la homepage — est donc une phrase tronquée, sans « transformation digitale », sans « Côte d'Ivoire », sans « IT ».
+
+**Fichier concerné** : `src/components/sections/hero.tsx:112`
+
+---
+
+## 3. Problèmes majeurs
+
+### 3.1 — Données structurées : le contenu existe, le balisage manque
+
+Seuls `Organization` et `LocalBusiness` sont présents (`src/app/layout.tsx:69-118`). Manquent, alors que **le contenu est déjà disponible dans le code** :
+
+| Schéma manquant | Contenu déjà présent | Gain perdu |
+|---|---|---|
+| `Article` / `BlogPosting` | 9 articles avec `date`, `excerpt`, `image` (`src/lib/articles.ts`) | Google Actualités, Discover |
+| `FAQPage` | 3 blocs FAQ (`solutions/certiffne/page.tsx:80`, `logafrik`, `gestavi`) | Rich snippets FAQ en SERP |
+| `BreadcrumbList` | Arborescence claire | Fil d'Ariane dans les SERP |
+| `SoftwareApplication` | CertifFNE, LOGAFRIK, GESTAVI | Encart produit |
+| `Review` / `AggregateRating` | `testimonials` possède déjà un champ `rating` (`src/lib/constants.ts`) | ⭐ étoiles en SERP |
+| `Service` | 10 services dans `src/lib/services.ts` | Meilleure compréhension de l'offre |
+
+---
+
+### 3.2 — Titres incohérents entre pages
+
+Le `title: "Nos solutions"` de `src/app/solutions/layout.tsx:5` **annule le `template`** du layout racine pour tous ses segments enfants :
+
+```
+/a-propos             → "À propos | TECHDIFRIK"                    ✅
+/solutions            → "Nos solutions | TECHDIFRIK"               ✅
+/solutions/certiffne  → "CertifFNE — Certification..."             ❌ marque absente
+/solutions/logafrik   → "LOGAFRIK — Logiciel de gestion..."        ❌
+/solutions/gestavi    → "GESTAVI — Logiciel de gestion..."         ❌
+/actualites/[slug]    → "TECHDIFRIK dévoile MyTDFRIK, ..."         ❌
+```
+
+À l'inverse, l'accueil **duplique** la marque en OpenGraph :
+`og:title = "TECHDIFRIK — Transformation digitale en Côte d'Ivoire | TECHDIFRIK"`
+
+**Fichiers concernés** : `src/app/solutions/layout.tsx`, `src/app/page.tsx`, `src/app/layout.tsx`
+
+---
+
+### 3.3 — Performance / Core Web Vitals (facteur de classement direct)
+
+```
+public/videos/video_certiffne.mp4     16 Mo   ← chargée sur l'ACCUEIL, sans poster
+public/images/about/notre-vision.png  1,9 Mo
+public/images/about/notre-mission.png 1,8 Mo
+------------------------------------------------
+(comparaison : les 9 images /services en WebP = 748 Ko au total)
+```
+
+- La vidéo de **16 Mo** (`src/components/sections/video-presentation.tsx:61`) n'a pas d'attribut `poster`. Même avec `preload="metadata"`, le LCP mobile en souffre sur réseau ivoirien.
+- **3,7 Mo de PNG** sur `/a-propos`, alors que tout le reste du site est déjà optimisé en WebP — incohérence évidente.
+
+---
+
+### 3.4 — Deux liens morts sur toutes les pages
+
+`src/lib/constants.ts:29-30` déclare dans le footer :
+
+```js
+{ name: "Maintenance", href: "/services#maintenance" },
+{ name: "Formation",   href: "/services#formation" },
+```
+
+Or `src/app/services/page.tsx` ne contient **aucun attribut `id=`**. Ces deux ancres ne mènent nulle part, sur l'intégralité du site.
+
+---
+
+### 3.5 — Maillage interne contextuel quasi inexistant
+
+Le maillage global via header/footer fonctionne (12 destinations distinctes depuis l'accueil). Mais **dans le corps du contenu**, chaque page ne pointe que vers `/contact` :
+
+- `/services` (10 services détaillés) → **aucun lien** vers `/solutions/certiffne`, `logafrik` ou `gestavi`
+- Les 3 pages solutions ne se lient **jamais** entre elles
+- Les 9 articles ne pointent vers aucune page produit
+
+Conséquence : le PageRank interne ne circule pas vers les pages qui doivent convertir.
+
+---
+
+## 4. Points mineurs
+
+| # | Point | Détail |
+|---|---|---|
+| 4.1 | Descriptions tronquées | Limite Google ~155-160 car. : `/solutions/gestavi` 218, `/solutions/logafrik` 209, `/` 183, `/a-propos` 179, `/services` 175 |
+| 4.2 | Pas de `manifest.webmanifest` | — |
+| 4.3 | Pas de flux RSS/Atom | Sur `/actualites` |
+| 4.4 | OG article incomplet | `ogType: "article"` sans `article:published_time`, `article:author`, `article:section` |
+| 4.5 | Directive `Host:` non standard | `src/app/robots.ts:16` — héritage Yandex, ignorée par Google |
+| 4.6 | ~~`siteConfig.url` en dur~~ | **Reclassé en §2.0 — problème critique bloquant, et non mineur.** Reste valable pour la partie « garde `noindex` hors production » |
+| 4.7 | Assets de template inutilisés | 5 SVG dans `public/` : `next.svg`, `vercel.svg`, `file.svg`, `globe.svg`, `window.svg` |
+
+---
+
+## 5. Notation détaillée
+
+| Dimension | Note | Pondération | Commentaire |
+|---|---|---|---|
+| Technique & indexabilité | **8/20** | 20 % | Outillage excellent (SSG, sitemap, robots) mais **canoniques vers un domaine mort** (§2.0) → indexation bloquée |
+| Métadonnées | 12/20 | 25 % | Bien rédigées mais `og:image` mort partout |
+| Données structurées | 8/20 | 15 % | Base locale OK, tout le reste manquant |
+| Contenu & sémantique | 14/20 | 25 % | Riche, mais H1 accueil vide et maillage plat |
+| Performance | 11/20 | 15 % | Bonnes pratiques annulées par 16 Mo + 3,7 Mo |
+| **Total pondéré** | **11,0/20** | **100 %** | **≈ 55/100** |
+
+**Lecture** : les fondations techniques sont bien construites — SSG, sitemap dynamique, `next/image`
+généralisé, JSON-LD local. Mais elles sont **neutralisées par une seule ligne de configuration**
+(§2.0) qui rend le site inindexable. C'est une bonne nouvelle sur le fond : le potentiel réel du
+site est très supérieur à sa note, et la correction la plus rentable coûte un caractère de plus
+qu'un copier-coller.
+
+**Trajectoire attendue** : 55 → ~72 (Sprint 0+1) → ~84 (Sprint 2) → ~91 (Sprint 3).
+
+---
+
+## 6. Plan d'amélioration priorisé
+
+### Sprint 0 — 🚨 URGENT : débloquer l'indexation (< 1 h) → cible **~62/100**
+
+**À faire avant toute autre action SEO, y compris avant la Search Console.**
+
+| # | Action | Fichier / Outil |
+|---|---|---|
+| 0.1 | Trancher le domaine officiel : `www.techdifrik.com` (en ligne) ou `techdifrik.ci` (à configurer) | Décision métier |
+| 0.2 | Corriger `url:` avec le domaine réellement servi | `src/lib/constants.ts:4` |
+| 0.3 | Redéployer et vérifier la canonique servie en production | Vercel + `curl` |
+| 0.4 | Créer la propriété Search Console — **type « Domaine »** (validation DNS TXT : couvre www, non-www, http et https en une fois) | Google Search Console |
+| 0.5 | Soumettre `sitemap.xml`, puis « Inspection d'URL » → *Demander une indexation* sur l'accueil et les 3 pages solutions | Google Search Console |
+
+> **Pourquoi la Search Console vient après 0.2 et non avant** : un sitemap listant des URL
+> `techdifrik.ci` soumis dans une propriété `techdifrik.com` est rejeté (*« URL non autorisées »*).
+> Corriger d'abord évite un échec de soumission garanti.
+
+### Sprint 1 — Impact fort / effort faible → cible **~72/100**
+
+| # | Action | Fichier(s) |
+|---|---|---|
+| 1 | **Corriger `buildMetadata`** : injecter `images` dans `openGraph` **et** `twitter` à chaque appel, avec override possible par page | `src/lib/seo.ts` |
+| 2 | **Créer l'image OG 1200×630** manquante + variantes par produit (CertifFNE, LOGAFRIK, GESTAVI) | `public/images/` |
+| 3 | **Réécrire le H1 de l'accueil** : englober le mot rotatif dans le `h1`, ou H1 statique riche en mots-clés + animation en sous-titre | `src/components/sections/hero.tsx:112` |
+| 4 | **Uniformiser les titres** : retirer le `title` de `solutions/layout.tsx` (ou y ajouter un `template`) ; dédupliquer la marque sur l'accueil | `src/app/solutions/layout.tsx`, `src/app/page.tsx` |
+| 5 | **Corriger les 2 ancres mortes** : ajouter `id="maintenance"` / `id="formation"` | `src/app/services/page.tsx` |
+| 6 | **Raccourcir les 5 descriptions** > 160 caractères | layouts concernés |
+
+### Sprint 2 — Données structurées → cible **~84/100**
+
+| # | Action |
+|---|---|
+| 7 | `Article` / `BlogPosting` sur les 9 articles + OG `article:*` |
+| 8 | `FAQPage` sur les 3 pages solutions (FAQ déjà rédigées) |
+| 9 | `BreadcrumbList` sur toutes les pages profondes |
+| 10 | `SoftwareApplication` sur CertifFNE / LOGAFRIK / GESTAVI |
+| 11 | `Review` + `AggregateRating` sur `/temoignages` (champ `rating` déjà présent) |
+
+### Sprint 3 — Performance → cible **~91/100**
+
+| # | Action |
+|---|---|
+| 12 | Compresser la vidéo (16 Mo → ~2-3 Mo en H.264/WebM) + attribut `poster` + chargement différé au scroll |
+| 13 | Convertir `notre-mission.png` et `notre-vision.png` en WebP (3,7 Mo → ~200 Ko) |
+| 14 | Purger les 5 SVG de template inutilisés |
+
+### Sprint 4 — Contenu & autorité
+
+| # | Action |
+|---|---|
+| 15 | Maillage contextuel : `/services` → solutions, solutions entre elles, articles → produits |
+| 16 | Flux RSS + `manifest.webmanifest` |
+| 17 | `NEXT_PUBLIC_SITE_URL` en variable d'env + `noindex` automatique hors production |
+| 18 | Google Business Profile pour le SEO local Abidjan (la Search Console est traitée en Sprint 0) |
+
+---
+
+## 7. Suivi d'avancement
+
+### Sprint 0 — 🚨 Débloquer l'indexation
+- [x] 0.1 Trancher le domaine officiel → **`https://www.techdifrik.com`** (décidé le 10/08/2026)
+- [x] 0.2 Corriger `siteConfig.url` (`src/lib/constants.ts:4`) — vérifié au build : 21 URL du
+      sitemap, robots.txt et les 13 canoniques migrés ; **zéro occurrence de `techdifrik.ci`**
+      restante dans `.next/server/app/`
+- [ ] 0.3 Redéployer + vérifier la canonique servie en prod (`curl -sL https://www.techdifrik.com | grep canonical`)
+- [ ] 0.4 Créer la propriété Search Console (type « Domaine », DNS TXT)
+- [ ] 0.5 Soumettre le sitemap + demander l'indexation des pages clés
+
+### Sprint 1 — Impact fort / effort faible
+- [ ] 1. Corriger `buildMetadata` (og:image + twitter:image)
+- [ ] 2. Créer les images OG 1200×630
+- [ ] 3. Réécrire le H1 de l'accueil
+- [ ] 4. Uniformiser les titres
+- [ ] 5. Corriger les 2 ancres mortes du footer
+- [ ] 6. Raccourcir les descriptions > 160 car.
+
+### Sprint 2 — Données structurées
+- [ ] 7. JSON-LD `Article` sur les articles
+- [ ] 8. JSON-LD `FAQPage` sur les pages solutions
+- [ ] 9. JSON-LD `BreadcrumbList`
+- [ ] 10. JSON-LD `SoftwareApplication`
+- [ ] 11. JSON-LD `Review` / `AggregateRating`
+
+### Sprint 3 — Performance
+- [ ] 12. Compresser la vidéo + `poster`
+- [ ] 13. Convertir les PNG de `/a-propos` en WebP
+- [ ] 14. Purger les SVG inutilisés
+
+### Sprint 4 — Contenu & autorité
+- [ ] 15. Maillage interne contextuel
+- [ ] 16. Flux RSS + manifest
+- [ ] 17. `NEXT_PUBLIC_SITE_URL` + garde `noindex`
+- [ ] 18. Search Console + Business Profile
+
+---
+
+## Méthode de vérification
+
+Après chaque sprint, revalider sur le HTML généré et non sur le code :
+
+```bash
+npm run build
+
+# Vérifier les balises OG réellement émises
+grep -o 'property="og:[^"]*" content="[^"]*"' .next/server/app/index.html
+
+# Vérifier titres et canoniques page par page
+grep -o '<title>[^<]*</title>' .next/server/app/solutions/certiffne.html
+
+# Vérifier les JSON-LD présents
+grep -o '"@type":"[^"]*"' .next/server/app/index.html
+```
+
+Outils externes complémentaires : Google Rich Results Test, PageSpeed Insights (mobile), Search Console (Couverture + Core Web Vitals).

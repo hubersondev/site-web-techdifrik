@@ -1,7 +1,10 @@
 ﻿export const siteConfig = {
   name: "TECHDIFRIK",
   description: "Solutions IT innovantes pour la transformation digitale de votre entreprise en Côte d'Ivoire. Développement logiciel, Cloud, Cybersécurité et Conseil.",
-  url: "https://techdifrik.ci",
+  // Domaine officiel servi en production (Vercel). techdifrik.com redirige ici en 308.
+  // Alimente metadataBase, les canoniques, og:url, sitemap.xml et robots.txt :
+  // toute erreur ici rend le site inindexable.
+  url: "https://www.techdifrik.com",
   contact: {
     email: "info@techdifrik.com",
     phone: "+225 07 79 92 48 06",
