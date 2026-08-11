@@ -1,5 +1,5 @@
 import type { Metadata } from "next"
-import { siteConfig } from "@/lib/constants"
+import { siteConfig, contactPhones } from "@/lib/constants"
 import { buildMetadata } from "@/lib/seo"
 import { GridBackground } from "@/components/ui/grid-background"
 import { JsonLd } from "@/components/seo/json-ld"
@@ -51,7 +51,7 @@ export default function MentionsLegalesPage() {
                 <ul className="mt-4 space-y-2 text-muted-foreground">
                   <li><strong>Raison sociale :</strong> {siteConfig.name}</li>
                   <li><strong>Adresse :</strong> {siteConfig.contact.address}</li>
-                  <li><strong>Téléphone :</strong> {siteConfig.contact.phone}</li>
+                  <li><strong>Téléphone :</strong> {contactPhones.join(" / ")}</li>
                   <li><strong>Email :</strong> {siteConfig.contact.email}</li>
                 </ul>
               </div>
@@ -132,7 +132,7 @@ export default function MentionsLegalesPage() {
                 </p>
                 <ul className="mt-4 space-y-2 text-muted-foreground">
                   <li><strong>Email :</strong> {siteConfig.contact.email}</li>
-                  <li><strong>Téléphone :</strong> {siteConfig.contact.phone}</li>
+                  <li><strong>Téléphone :</strong> {contactPhones.join(" / ")}</li>
                   <li><strong>Adresse :</strong> {siteConfig.contact.address}</li>
                 </ul>
               </div>

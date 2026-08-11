@@ -18,7 +18,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
 import { motion } from "framer-motion"
-import { siteConfig, testimonials } from "@/lib/constants"
+import { siteConfig, testimonials, telHref } from "@/lib/constants"
 import { GridBackground } from "@/components/ui/grid-background"
 import { RelatedSolutions } from "@/components/sections/related-solutions"
 import { Testimonials } from "@/components/sections/testimonials"
@@ -457,7 +457,7 @@ export default function CertifFNEPage() {
                   </Link>
                 </Button>
                 <Button size="lg" variant="outline" className="border-white bg-transparent text-white hover:bg-white hover:text-[#155A36]" asChild>
-                  <a href={`tel:${siteConfig.contact.phone.replace(/\s/g, '')}`}>
+                  <a href={telHref(siteConfig.contact.phone)}>
                     <Phone className="mr-2 h-4 w-4" />
                     Parler à un expert
                   </a>

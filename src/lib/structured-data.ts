@@ -1,4 +1,4 @@
-import { siteConfig, type Testimonial } from "@/lib/constants";
+import { contactPhones, siteConfig, type Testimonial } from "@/lib/constants";
 import type { Article } from "@/lib/articles";
 
 /**
@@ -42,7 +42,8 @@ export const organizationLd = {
   logo: abs("/images/logo_techdifrik.png"),
   description: siteConfig.description,
   email: siteConfig.contact.email,
-  telephone: siteConfig.contact.phone,
+  // schema.org accepte plusieurs valeurs : les deux lignes sont déclarées.
+  telephone: contactPhones,
   address: POSTAL_ADDRESS,
   sameAs: [siteConfig.social.linkedin, siteConfig.social.twitter, siteConfig.social.facebook],
 };
@@ -54,7 +55,8 @@ export const localBusinessLd = {
   name: siteConfig.name,
   image: abs("/images/logo_techdifrik.png"),
   url: siteConfig.url,
-  telephone: siteConfig.contact.phone,
+  // schema.org accepte plusieurs valeurs : les deux lignes sont déclarées.
+  telephone: contactPhones,
   email: siteConfig.contact.email,
   priceRange: "$$",
   address: POSTAL_ADDRESS,

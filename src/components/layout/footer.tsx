@@ -1,7 +1,7 @@
 import Link from "next/link"
 import Image from "next/image"
 import { Mail, Phone, MapPin, Linkedin, Twitter, Facebook } from "lucide-react"
-import { siteConfig, footerNavigation, footerServices } from "@/lib/constants"
+import { siteConfig, footerNavigation, footerServices, telHref, contactPhones } from "@/lib/constants"
 import { ConsentPreferencesButton } from "@/components/ui/consent-preferences-button"
 
 export function Footer() {
@@ -77,11 +77,19 @@ export function Footer() {
                   {siteConfig.contact.email}
                 </a>
               </li>
-              <li className="flex items-center gap-2 text-sm text-gray-400">
-                <Phone className="h-4 w-4 text-[#155A36] shrink-0" />
-                <a href={`tel:${siteConfig.contact.phone.replace(/\s/g, '')}`} className="hover:text-[#FF6B00] transition-colors">
-                  {siteConfig.contact.phone}
-                </a>
+              <li className="flex items-start gap-2 text-sm text-gray-400">
+                <Phone className="h-4 w-4 text-[#155A36] shrink-0 mt-0.5" />
+                <span className="flex flex-col gap-1">
+                  {contactPhones.map((phone) => (
+                    <a
+                      key={phone}
+                      href={telHref(phone)}
+                      className="hover:text-[#FF6B00] transition-colors"
+                    >
+                      {phone}
+                    </a>
+                  ))}
+                </span>
               </li>
               <li className="flex items-start gap-2 text-sm text-gray-400">
                 <MapPin className="h-4 w-4 text-[#155A36] shrink-0 mt-0.5" />

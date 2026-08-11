@@ -7,7 +7,7 @@ import { Menu, Phone } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Logo } from "@/components/ui/logo"
 import { Sheet, SheetContent, SheetTrigger, SheetTitle } from "@/components/ui/sheet"
-import { navigation, siteConfig } from "@/lib/constants"
+import { navigation, siteConfig, telHref } from "@/lib/constants"
 
 export function Header() {
   const [isOpen, setIsOpen] = useState(false)
@@ -43,7 +43,7 @@ export function Header() {
             )
           })}
           <Button asChild className="bg-[#FF6B00] hover:bg-[#FF6B00]/90 text-white">
-            <a href={`tel:${siteConfig.contact.phone.replace(/\s/g, '')}`}>
+            <a href={telHref(siteConfig.contact.phone)}>
               <Phone className="h-4 w-4 mr-2" />
               Parler à un expert
             </a>
@@ -90,7 +90,7 @@ export function Header() {
             {/* CTA Button */}
             <div className="absolute bottom-0 left-0 right-0 p-6 border-t border-white/10 bg-[#0a1628]">
               <Button asChild className="w-full bg-[#FF6B00] hover:bg-[#FF6B00]/90 text-white">
-                <a href={`tel:${siteConfig.contact.phone.replace(/\s/g, '')}`} onClick={() => setIsOpen(false)}>
+                <a href={telHref(siteConfig.contact.phone)} onClick={() => setIsOpen(false)}>
                   <Phone className="h-4 w-4 mr-2" />
                   Parler à un expert
                 </a>

@@ -49,7 +49,7 @@ src/
 ## Informations de contact
 
 - **Email**: info@techdifrik.com
-- **Téléphone**: +225 07 79 92 48 06
+- **Téléphone**: +225 07 79 92 48 06 (principal) / +225 07 16 84 41 12
 - **Adresse**: Cocody, Abidjan – Côte d'Ivoire
 
 ## Produit phare

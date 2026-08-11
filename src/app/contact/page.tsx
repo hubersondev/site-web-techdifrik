@@ -1,7 +1,7 @@
 "use client"
 
 import { useRef, useState } from "react"
-import { Mail, Phone, MapPin, Clock, Send, CheckCircle, MessageCircle, Headphones } from "lucide-react"
+import { Mail, Phone, MapPin, Clock, Send, CheckCircle, MessageCircle, Headphones, type LucideIcon } from "lucide-react"
 import { Turnstile, type TurnstileInstance } from "@marsidev/react-turnstile"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -9,17 +9,28 @@ import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { Label } from "@/components/ui/label"
 import { motion } from "framer-motion"
-import { siteConfig } from "@/lib/constants"
+import { siteConfig, telHref, contactPhones } from "@/lib/constants"
 import { GridBackground } from "@/components/ui/grid-background"
 
 const TURNSTILE_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? ""
 
-const contactInfo = [
+type ContactEntry = {
+  icon: LucideIcon
+  title: string
+  value: string
+  /** `null` pour une donnée non cliquable, comme l'adresse ou les horaires. */
+  href?: string | null
+  /** Plusieurs coordonnées cliquables ; prend le pas sur `value` et `href`. */
+  values?: Array<{ text: string; href: string }>
+  color: string
+}
+
+const contactInfo: ContactEntry[] = [
   {
     icon: Phone,
     title: "Téléphone",
     value: siteConfig.contact.phone,
-    href: `tel:${siteConfig.contact.phone.replace(/\s/g, '')}`,
+    values: contactPhones.map((phone) => ({ text: phone, href: telHref(phone) })),
     color: "bg-[#FF6B00]"
   },
   {
@@ -165,7 +176,19 @@ export default function ContactPage() {
                       </div>
                       <div>
                         <p className="font-semibold text-lg">{item.title}</p>
-                        {item.href ? (
+                        {item.values ? (
+                          <div className="flex flex-col">
+                            {item.values.map((entry) => (
+                              <a
+                                key={entry.text}
+                                href={entry.href}
+                                className="text-muted-foreground hover:text-[#FF6B00] transition-colors"
+                              >
+                                {entry.text}
+                              </a>
+                            ))}
+                          </div>
+                        ) : item.href ? (
                           <a
                             href={item.href}
                             className="text-muted-foreground hover:text-[#FF6B00] transition-colors"
@@ -436,7 +459,7 @@ export default function ContactPage() {
                         Notre équipe support est disponible pour vous assister.
                       </p>
                       <Button className="bg-[#155A36] hover:bg-[#155A36]/90" asChild>
-                        <a href={`tel:${siteConfig.contact.phone.replace(/\s/g, '')}`}>
+                        <a href={telHref(siteConfig.contact.phone)}>
                           <Phone className="mr-2 h-4 w-4" />
                           Appeler le support
                         </a>

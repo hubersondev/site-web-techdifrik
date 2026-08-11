@@ -16,7 +16,7 @@ import {
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { motion } from "framer-motion"
-import { siteConfig } from "@/lib/constants"
+import { siteConfig, telHref } from "@/lib/constants"
 import { GridBackground } from "@/components/ui/grid-background"
 import { JsonLd } from "@/components/seo/json-ld"
 import { breadcrumbLd } from "@/lib/structured-data"
@@ -256,7 +256,7 @@ export default function SolutionsPage() {
                 </Link>
               </Button>
               <Button size="lg" variant="outline" className="border-white bg-transparent text-white hover:bg-white hover:text-[#0a1628]" asChild>
-                <a href={`tel:${siteConfig.contact.phone.replace(/\s/g, '')}`}>
+                <a href={telHref(siteConfig.contact.phone)}>
                   <Phone className="mr-2 h-4 w-4" />
                   Parler à un expert
                 </a>

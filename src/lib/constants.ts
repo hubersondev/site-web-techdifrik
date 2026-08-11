@@ -7,7 +7,11 @@ export const siteConfig = {
   url: siteUrl,
   contact: {
     email: "info@techdifrik.com",
+    // `phone` est la ligne principale : c'est elle que visent les boutons d'appel,
+    // où proposer deux numéros n'aurait pas de sens. Le second n'apparaît que là où
+    // les coordonnées sont listées.
     phone: "+225 07 79 92 48 06",
+    phoneSecondary: "+225 07 16 84 41 12",
     address: "Cocody Riviera Palmeraie, Rue Ministre, non loin de la Pharmacie Rue Ministre — Abidjan, Côte d'Ivoire"
   },
   social: {
@@ -16,6 +20,15 @@ export const siteConfig = {
     facebook: "https://www.facebook.com/techdifrik"
   }
 }
+
+/**
+ * Construit un lien d'appel. Les espaces du numéro affiché doivent disparaître de
+ * l'URL, faute de quoi certains navigateurs mobiles ne composent pas le numéro.
+ */
+export const telHref = (phone: string) => `tel:${phone.replace(/\s/g, "")}`
+
+/** Les deux lignes, dans l'ordre d'affichage. */
+export const contactPhones = [siteConfig.contact.phone, siteConfig.contact.phoneSecondary]
 
 export const navigation = [
   { name: "Accueil", href: "/" },
