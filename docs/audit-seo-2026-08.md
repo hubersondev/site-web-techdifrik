@@ -570,3 +570,52 @@ grep -o '"@type":"[^"]*"' .next/server/app/index.html
 ```
 
 Outils externes complémentaires : Google Rich Results Test, PageSpeed Insights (mobile), Search Console (Couverture + Core Web Vitals).
+
+---
+
+## 8. Mise en production — 11 août 2026
+
+### Ce qui a bloqué, et qu'il faut retenir
+
+Le code était juste depuis le matin, mais la production servait un build **vieux de 65 jours**
+(`Age: 5573068`, `X-Vercel-Cache: HIT`). Cause : le projet Vercel n'avait **aucun dépôt Git
+connecté**, si bien qu'aucun push ne déclenchait de déploiement. Un correctif validé au build
+peut donc rester totalement absent du site — c'est la leçon opérationnelle de cette journée.
+
+Le dépôt `hubersondev/site-web-techdifrik` est désormais connecté au projet : les pushes sur
+`main` déploient automatiquement, et les branches obtiennent des previews — ce qui active enfin
+la garde `noindex` de `src/lib/env.ts`.
+
+### Résultats PageSpeed Insights (mobile, première mesure en ligne)
+
+| Catégorie | Score |
+|---|---|
+| **SEO** | **100 / 100** |
+| **Bonnes pratiques** | **100 / 100** |
+| Performances | 89 |
+| Accessibilité | 89 |
+| Navigation agentique | 1 / 2 — audit non identifié |
+
+Les deux scores à 89 ont été corrigés dans la foulée :
+
+- **Accessibilité** : les trois liens sociaux du pied de page n'avaient qu'une icône SVG, sans
+  nom accessible. Ajout d'`aria-label`. Audit des 23 pages après correction : plus aucun `<a>`
+  ni `<button>` sans nom.
+- **Performances** : `priority={index < 6}` dans `services-overview.tsx` émettait six
+  `<link rel="preload">` pour des images de troisième section, invisibles au chargement.
+  Préchargements de la page d'accueil ramenés de **7 à 1**.
+
+### Vérifié en ligne
+
+Canonique, `og:image`, `robots.txt`, `sitemap.xml` (21 URL), `rss.xml`,
+`manifest.webmanifest`, données structurées, second numéro de téléphone, et absence de tout
+chargement Google avant consentement. Le bandeau de consentement est visible dans l'aperçu
+mobile de PageSpeed, ce qui confirme son fonctionnement en production.
+
+### Search Console
+
+Propriété de type « Domaine » validée par TXT DNS chez Hostinger — l'enregistrement a été
+**ajouté** à côté du SPF Zoho existant, et non substitué. Sitemap soumis : **21 URL détectées**.
+
+Reste à faire : demander l'indexation des pages de conversion, valider les résultats enrichis,
+et créer le Google Business Profile (action 18).
