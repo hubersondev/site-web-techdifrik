@@ -1,7 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useSyncExternalStore } from "react"
-import { GoogleAnalytics } from "@next/third-parties/google"
+import { GoogleAnalytics, GoogleTagManager } from "@next/third-parties/google"
 import {
   CONSENT_EVENT,
   type ConsentChoice,
@@ -32,11 +32,13 @@ function subscribe(onChange: () => void) {
 const getServerSnapshot = (): StoredConsent | undefined => undefined
 
 type AnalyticsProviderProps = {
-  /** Identifiant de mesure GA4. Absent, ni bandeau ni script. */
+  /** Identifiant de mesure GA4, si GA4 est utilisé directement. */
   gaId?: string
+  /** Conteneur Google Tag Manager. */
+  gtmId?: string
 }
 
-export function AnalyticsProvider({ gaId }: AnalyticsProviderProps) {
+export function AnalyticsProvider({ gaId, gtmId }: AnalyticsProviderProps) {
   const consent = useSyncExternalStore<StoredConsent | undefined>(
     subscribe,
     readStoredConsent,
@@ -63,13 +65,20 @@ export function AnalyticsProvider({ gaId }: AnalyticsProviderProps) {
     storeConsent("denied")
   }, [])
 
-  if (!gaId) return null
+  // Rien à demander s'il n'y a rien à charger.
+  if (!gaId && !gtmId) return null
 
   return (
     <>
-      {/* Monté uniquement après acceptation : refuser ou ignorer le bandeau
-          n'entraîne aucune requête vers Google. */}
-      {consent === "granted" && <GoogleAnalytics gaId={gaId} />}
+      {/* Montés uniquement après acceptation : refuser ou ignorer le bandeau
+          n'entraîne aucune requête vers Google.
+
+          Le conteneur GTM n'est donc pas injecté dans le <head> à la façon du
+          snippet fourni par Google : celui-ci se déclenche au parsing, avant que
+          le moindre choix ait pu être exprimé. Ici le chargement suit
+          l'hydratation, et seulement si le consentement est accordé. */}
+      {consent === "granted" && gtmId && <GoogleTagManager gtmId={gtmId} />}
+      {consent === "granted" && gaId && <GoogleAnalytics gaId={gaId} />}
 
       {consent === null && <CookieBanner onAccept={accept} onDecline={decline} />}
     </>

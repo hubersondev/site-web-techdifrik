@@ -33,9 +33,10 @@ export function CookieBanner({ onAccept, onDecline }: CookieBannerProps) {
               Mesure d&apos;audience
             </p>
             <p className="mt-1 text-sm leading-relaxed text-gray-400">
-              Nous aimerions mesurer la fréquentation du site avec Google Analytics, afin
-              d&apos;améliorer son contenu. Aucun cookie de mesure n&apos;est déposé sans votre
-              accord, et le site fonctionne normalement si vous refusez.{" "}
+              Nous aimerions mesurer la fréquentation du site à l&apos;aide des outils Google
+              (Tag Manager et Analytics), afin d&apos;améliorer son contenu. Aucun cookie de
+              mesure n&apos;est déposé sans votre accord, et le site fonctionne normalement si
+              vous refusez.{" "}
               <Link
                 href="/politique-confidentialite"
                 className="text-[#FF6B00] underline underline-offset-2 hover:text-[#FF6B00]/80"

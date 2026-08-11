@@ -11,6 +11,15 @@ const PRODUCTION_URL = "https://www.techdifrik.com";
 export const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? PRODUCTION_URL).replace(/\/$/, "");
 
 /**
+ * Conteneur Google Tag Manager.
+ *
+ * Codé en repli comme le domaine ci-dessus : un identifiant GTM n'est pas un
+ * secret — il figure dans le HTML public de tout site qui l'utilise — et le garder
+ * ici évite que la mesure ne dépende d'une variable oubliée à la configuration.
+ */
+export const gtmContainerId = process.env.NEXT_PUBLIC_GTM_ID ?? "GTM-57QDCMZX";
+
+/**
  * Vrai uniquement sur un déploiement de préproduction Vercel, où `VERCEL_ENV`
  * vaut « preview ». Sert à empêcher l'indexation des URL de preview, qui
  * dupliqueraient le site de production.

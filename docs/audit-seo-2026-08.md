@@ -332,6 +332,19 @@ n'était installé et qu'aucun mécanisme de recueil n'existait. Charger GA4 d'e
 par le mode consentement, aurait émis des requêtes vers Google avant tout accord. Ici le script
 n'est pas chargé du tout tant que l'acceptation n'est pas donnée.
 
+Le conteneur **Google Tag Manager `GTM-57QDCMZX`** est chargé par le même mécanisme
+(`gtmContainerId` dans `src/lib/env.ts`, surchargeable par `NEXT_PUBLIC_GTM_ID`).
+
+Le snippet officiel de Google, destiné au `<head>`, n'a **pas** été collé tel quel : il se
+déclenche au parsing du document, donc avant que le moindre choix ait pu être exprimé, ce qui
+aurait vidé de son sens le bandeau et contredit la politique de confidentialité. Le composant
+`GoogleTagManager` charge le même conteneur après hydratation, et seulement si le consentement
+est accordé. Le `<noscript>` du snippet n'a pas été repris non plus : sans JavaScript, aucun
+consentement ne peut être recueilli, donc aucune mesure ne doit partir.
+
+> **Attention au double comptage** : si le conteneur GTM contient déjà une balise GA4, laisser
+> `NEXT_PUBLIC_GA_ID` vide. Renseigner les deux ferait compter chaque page vue deux fois.
+
 | Élément | Emplacement |
 |---|---|
 | Stockage du choix, signaux mode consentement v2 | `src/lib/consent.ts` |

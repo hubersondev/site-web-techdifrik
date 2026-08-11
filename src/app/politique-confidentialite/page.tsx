@@ -161,11 +161,11 @@ export default function PolitiqueConfidentialitePage() {
                     requièrent pas votre consentement.
                   </li>
                   <li>
-                    <strong>Cookies de mesure d&apos;audience :</strong> déposés par Google Analytics 4
-                    uniquement si vous l&apos;acceptez, afin de mesurer la fréquentation du site et
-                    d&apos;améliorer son contenu. Tant que vous n&apos;avez pas accepté, le script de
-                    Google n&apos;est pas chargé et aucune donnée ne lui est transmise. Conservation des
-                    données : 14 mois au maximum.
+                    <strong>Cookies de mesure d&apos;audience :</strong> déposés par Google Tag Manager
+                    et Google Analytics 4 uniquement si vous l&apos;acceptez, afin de mesurer la
+                    fréquentation du site et d&apos;améliorer son contenu. Tant que vous n&apos;avez
+                    pas accepté, aucun script Google n&apos;est chargé et aucune donnée ne lui est
+                    transmise. Conservation des données : 14 mois au maximum.
                   </li>
                   <li>
                     <strong>Préférences :</strong> votre choix en matière de mesure d&apos;audience est

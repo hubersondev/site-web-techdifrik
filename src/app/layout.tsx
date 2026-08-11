@@ -7,7 +7,7 @@ import { MotionProvider } from "@/components/providers/motion-provider";
 import { AnalyticsProvider } from "@/components/providers/analytics-provider";
 import { JsonLd } from "@/components/seo/json-ld";
 import { siteConfig } from "@/lib/constants";
-import { isPreviewDeployment } from "@/lib/env";
+import { gtmContainerId, isPreviewDeployment } from "@/lib/env";
 import { localBusinessLd, organizationLd } from "@/lib/structured-data";
 
 const inter = Inter({
@@ -101,8 +101,11 @@ export default function RootLayout({
           </div>
         </MotionProvider>
         {/* La mesure d'audience est écartée des previews, qui fausseraient les
-            statistiques de production. `gaId` absent, ni bandeau ni script. */}
-        <AnalyticsProvider gaId={isPreviewDeployment ? undefined : process.env.NEXT_PUBLIC_GA_ID} />
+            statistiques de production. Sans identifiant, ni bandeau ni script. */}
+        <AnalyticsProvider
+          gaId={isPreviewDeployment ? undefined : process.env.NEXT_PUBLIC_GA_ID}
+          gtmId={isPreviewDeployment ? undefined : gtmContainerId}
+        />
       </body>
     </html>
   );
