@@ -380,7 +380,7 @@ Vérification : **0 bloc JSON invalide** sur les 23 pages générées (parsing a
 | Sujet | Décision et motif |
 |---|---|
 | **Avis rattachés à CertifFNE, pas à l'entreprise** | Google écarte les avis qu'une organisation publie sur sa propre entité : un `AggregateRating` porté par `Organization` ou `LocalBusiness` n'affiche **aucune étoile**. Rattachés au produit `SoftwareApplication`, ils redeviennent éligibles |
-| **Avis posés sur `/temoignages`** | Google exige que les avis balisés soient visibles sur la page qui les déclare. Les 8 témoignages y sont affichés ; `/solutions/certiffne` n'en affiche aucun, donc n'en déclare aucun |
+| **Avis posés sur `/temoignages` et `/solutions/certiffne`** | Google exige que les avis balisés soient visibles sur la page qui les déclare. Les 8 témoignages sont désormais affichés sur les deux pages, qui portent donc le même `AggregateRating` |
 | **Aucun champ `offers`** | Les tarifs ne sont pas publics. Inventer un prix pour satisfaire le validateur produirait une donnée fausse ; Google se limite à un avertissement non bloquant |
 | **Fil d'Ariane dans les pages, pas les layouts** | Un `BreadcrumbList` dans `solutions/layout.tsx` s'appliquerait aussi aux pages produits, qui déclarent déjà le leur — deux fils d'Ariane concurrents sur une même page. Seul `contact/` passe par son layout, la page étant un composant client |
 | **Échappement des chevrons** | `JsonLd` convertit `<` en `<` : une réponse de FAQ contenant `</script>` refermerait sinon la balise et exposerait le reste du JSON en HTML |
@@ -390,9 +390,16 @@ Vérification : **0 bloc JSON invalide** sur les 23 pages générées (parsing a
 - **Valider avec le [test des résultats enrichis](https://search.google.com/test/rich-results)**
   après déploiement. La validation faite ici porte sur la structure et la syntaxe du JSON, pas
   sur les règles d'éligibilité de Google, qui ne se vérifient que sur une URL en ligne.
-- **Étoiles sur la page de conversion** : `/solutions/certiffne` ne peut pas afficher
-  d'`AggregateRating` tant qu'elle n'affiche pas les témoignages. Y ajouter le composant
-  `<Testimonials />` débloquerait les étoiles là où elles servent le plus.
+- ~~**Étoiles sur la page de conversion**~~ ✅ **fait le 11/08/2026** — `<Testimonials />` a été
+  ajouté sur `/solutions/certiffne`, entre la section « Comment ça marche » et la FAQ, ce qui a
+  permis d'y déclarer l'`AggregateRating`.
+
+  Les **8** avis y sont affichés, et non les seuls mis en avant. Motif : le schéma
+  `SoftwareApplication` des deux pages partage le même `@id`
+  (`…/solutions/certiffne#software`). Deux moyennes divergentes pour une même entité seraient
+  des données contradictoires aux yeux de Google. Vérifié après build : `@id`,
+  `aggregateRating` (5/5 sur 8 avis) et liste d'avis strictement identiques sur les deux pages,
+  et les 8 avis balisés sont bien présents dans le HTML visible de chacune.
 
 ### Sprint 3 — Performance ✅ terminé le 10/08/2026
 - [x] 12. Vidéo — **16,7 Mo → 5,0 Mo** (−68 %), plus un poster de 25 ko et `preload="none"`

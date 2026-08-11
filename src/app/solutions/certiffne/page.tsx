@@ -18,9 +18,10 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion"
 import { motion } from "framer-motion"
-import { siteConfig } from "@/lib/constants"
+import { siteConfig, testimonials } from "@/lib/constants"
 import { GridBackground } from "@/components/ui/grid-background"
 import { RelatedSolutions } from "@/components/sections/related-solutions"
+import { Testimonials } from "@/components/sections/testimonials"
 import { JsonLd } from "@/components/seo/json-ld"
 import { breadcrumbLd, faqPageLd, softwareApplicationLd } from "@/lib/structured-data"
 
@@ -114,6 +115,9 @@ export default function CertifFNEPage() {
               "Interface entre les logiciels de facturation et la plateforme FNE de la DGI de Côte d'Ivoire, pour la certification électronique des factures.",
             path: "/solutions/certiffne",
             applicationCategory: "FinanceApplication",
+            // Les avis sont affichés plus bas dans la page, condition posée par Google
+            // pour qu'un AggregateRating soit pris en compte.
+            testimonials,
           }),
           faqPageLd(faqs),
           breadcrumbLd([
@@ -355,6 +359,27 @@ export default function CertifFNEPage() {
           </motion.div>
         </div>
       </section>
+
+      {/* Témoignages — les 8 avis, et non les seuls mis en avant : le schéma
+          SoftwareApplication ci-dessus déclare le même @id que /temoignages, donc les
+          deux pages doivent porter le même AggregateRating. Deux moyennes divergentes
+          pour une même entité seraient des données contradictoires aux yeux de Google,
+          et les avis balisés doivent rester visibles sur la page qui les déclare. */}
+      <Testimonials
+        items={testimonials}
+        eyebrow="Ils utilisent CertifFNE"
+        title={
+          <>
+            Déjà adopté par des entreprises{" "}
+            <span className="text-[#FF6B00]">ivoiriennes</span>
+          </>
+        }
+        subtitle="Industrie, transit, agriculture, BTP, distribution : retours d'expérience sur notre solution de certification électronique des factures."
+        background="light"
+        showCta
+        ctaHref="/temoignages"
+        ctaLabel="Voir tous les témoignages"
+      />
 
       {/* FAQ Section */}
       <section className="py-20 bg-gray-50">
