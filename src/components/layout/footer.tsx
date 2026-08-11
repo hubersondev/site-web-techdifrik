@@ -23,15 +23,36 @@ export function Footer() {
             <p className="text-sm text-gray-400 text-justify">
               {siteConfig.description}
             </p>
+            {/* Ces liens ne contiennent qu'une icône : sans `aria-label`, un lecteur
+                d'écran annonce « lien » sans pouvoir dire lequel, et Lighthouse les
+                signale comme dépourvus de nom identifiable. */}
             <div className="flex space-x-4">
-              <a href={siteConfig.social.linkedin} target="_blank" rel="noopener noreferrer" className="text-gray-400 hover:text-[#FF6B00] transition-colors">
-                <Linkedin className="h-5 w-5" />
+              <a
+                href={siteConfig.social.linkedin}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`${siteConfig.name} sur LinkedIn`}
+                className="text-gray-400 hover:text-[#FF6B00] transition-colors"
+              >
+                <Linkedin className="h-5 w-5" aria-hidden="true" />
               </a>
-              <a href={siteConfig.social.twitter} target="_blank" rel="noopener noreferrer" className="text-gray-400 hover:text-[#FF6B00] transition-colors">
-                <Twitter className="h-5 w-5" />
+              <a
+                href={siteConfig.social.twitter}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`${siteConfig.name} sur X (Twitter)`}
+                className="text-gray-400 hover:text-[#FF6B00] transition-colors"
+              >
+                <Twitter className="h-5 w-5" aria-hidden="true" />
               </a>
-              <a href={siteConfig.social.facebook} target="_blank" rel="noopener noreferrer" className="text-gray-400 hover:text-[#FF6B00] transition-colors">
-                <Facebook className="h-5 w-5" />
+              <a
+                href={siteConfig.social.facebook}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`${siteConfig.name} sur Facebook`}
+                className="text-gray-400 hover:text-[#FF6B00] transition-colors"
+              >
+                <Facebook className="h-5 w-5" aria-hidden="true" />
               </a>
             </div>
           </div>

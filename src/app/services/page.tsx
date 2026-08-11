@@ -81,7 +81,10 @@ export default function ServicesPage() {
                         alt={service.title}
                         fill
                         sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                        priority={index < 6}
+                        // Seule la première carte affleure l'écran au chargement ; les
+                        // suivantes se chargent au défilement. Six `priority` généraient
+                        // autant de préchargements concurrents.
+                        priority={index < 1}
                         className="object-cover transition-transform duration-500 group-hover:scale-110"
                       />
                     ) : (

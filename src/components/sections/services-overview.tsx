@@ -46,12 +46,16 @@ export function ServicesOverview() {
               <Card className="h-full hover:shadow-xl transition-all duration-300 border-2 hover:border-[#155A36]/50 group overflow-hidden pt-0">
                 {/* Bannière illustrative */}
                 <div className="relative h-48 w-full overflow-hidden">
+                  {/* Aucun `priority` ici : cette section vient après le hero et la
+                      vidéo, donc jamais dans l'écran au chargement. Chaque `priority`
+                      émet un <link rel="preload">, et six d'un coup disputaient la
+                      bande passante au contenu réellement visible. */}
                   <Image
                     src={service.image}
                     alt={service.title}
                     fill
                     sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                    priority={index < 6}
+                    loading="lazy"
                     className="object-cover transition-transform duration-500 group-hover:scale-110"
                   />
                   {/* Dégradé pour la lisibilité de l'icône */}
