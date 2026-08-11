@@ -46,3 +46,4 @@ next-env.d.ts
 ~$*.docx
 docx_text.txt
 docx_images/
+.env*.local
