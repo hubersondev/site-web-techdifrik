@@ -145,20 +145,44 @@ export default function PolitiqueConfidentialitePage() {
 
               {/* Cookies */}
               <div>
-                <h2 className="text-2xl font-bold text-[#155A36] mb-4">8. Cookies</h2>
+                <h2 className="text-2xl font-bold text-[#155A36] mb-4">8. Cookies et mesure d&apos;audience</h2>
                 <p className="text-muted-foreground">
-                  Notre site utilise des cookies pour améliorer votre expérience de navigation. Les cookies sont
-                  de petits fichiers texte stockés sur votre appareil. Vous pouvez configurer votre navigateur
-                  pour refuser les cookies, mais certaines fonctionnalités du site pourraient ne plus fonctionner.
+                  Les cookies sont de petits fichiers texte stockés sur votre appareil. Notre site n&apos;en
+                  dépose aucun à des fins de mesure d&apos;audience ou de publicité sans votre accord
+                  préalable.
                 </p>
                 <p className="text-muted-foreground mt-4">
                   Types de cookies utilisés :
                 </p>
                 <ul className="mt-4 space-y-2 text-muted-foreground list-disc pl-6">
-                  <li><strong>Cookies essentiels :</strong> nécessaires au fonctionnement du site</li>
-                  <li><strong>Cookies analytiques :</strong> pour comprendre l&apos;utilisation du site</li>
-                  <li><strong>Cookies de préférences :</strong> pour mémoriser vos choix</li>
+                  <li>
+                    <strong>Cookies essentiels :</strong> nécessaires au fonctionnement du site et à la
+                    sécurité de nos formulaires (protection anti-robot Cloudflare Turnstile). Ils ne
+                    requièrent pas votre consentement.
+                  </li>
+                  <li>
+                    <strong>Cookies de mesure d&apos;audience :</strong> déposés par Google Analytics 4
+                    uniquement si vous l&apos;acceptez, afin de mesurer la fréquentation du site et
+                    d&apos;améliorer son contenu. Tant que vous n&apos;avez pas accepté, le script de
+                    Google n&apos;est pas chargé et aucune donnée ne lui est transmise. Conservation des
+                    données : 14 mois au maximum.
+                  </li>
+                  <li>
+                    <strong>Préférences :</strong> votre choix en matière de mesure d&apos;audience est
+                    enregistré localement dans votre navigateur, et non dans un cookie.
+                  </li>
                 </ul>
+                <p className="text-muted-foreground mt-4">
+                  Nous n&apos;utilisons aucun cookie publicitaire et ne pratiquons aucun profilage à des
+                  fins commerciales.
+                </p>
+                <p className="text-muted-foreground mt-4">
+                  <strong className="text-[#155A36]">Modifier votre choix :</strong> vous pouvez accepter
+                  ou refuser la mesure d&apos;audience à tout moment via le lien{" "}
+                  <em>Cookies</em> en bas de chaque page. Un refus n&apos;altère en rien le
+                  fonctionnement du site. Vous pouvez également configurer votre navigateur pour bloquer
+                  les cookies.
+                </p>
               </div>
 
               {/* Vos droits */}

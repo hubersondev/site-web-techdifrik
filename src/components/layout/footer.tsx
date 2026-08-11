@@ -2,6 +2,7 @@ import Link from "next/link"
 import Image from "next/image"
 import { Mail, Phone, MapPin, Linkedin, Twitter, Facebook } from "lucide-react"
 import { siteConfig, footerNavigation, footerServices } from "@/lib/constants"
+import { ConsentPreferencesButton } from "@/components/ui/consent-preferences-button"
 
 export function Footer() {
   return (
@@ -103,6 +104,7 @@ export function Footer() {
             <Link href="/politique-confidentialite" className="hover:text-[#FF6B00] transition-colors">
               Politique de confidentialité
             </Link>
+            <ConsentPreferencesButton />
           </div>
         </div>
       </div>

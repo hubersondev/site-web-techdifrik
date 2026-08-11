@@ -322,6 +322,46 @@ effet tant qu'elle n'est pas en ligne), puis créer la propriété Search Consol
 | 17 | `NEXT_PUBLIC_SITE_URL` en variable d'env + `noindex` automatique hors production |
 | 18 | Google Business Profile pour le SEO local Abidjan (la Search Console est traitée en Sprint 0) |
 
+### Hors plan — Mesure d'audience GA4 (11/08/2026)
+
+`@next/third-parties` 16.3.0 installé, `GoogleAnalytics` câblé en **opt-in strict**.
+
+**Pourquoi l'opt-in strict et non le seul mode consentement** : la politique de confidentialité
+annonçait déjà des « cookies analytiques » et le consentement, alors qu'aucun outil de mesure
+n'était installé et qu'aucun mécanisme de recueil n'existait. Charger GA4 d'emblée, même bridé
+par le mode consentement, aurait émis des requêtes vers Google avant tout accord. Ici le script
+n'est pas chargé du tout tant que l'acceptation n'est pas donnée.
+
+| Élément | Emplacement |
+|---|---|
+| Stockage du choix, signaux mode consentement v2 | `src/lib/consent.ts` |
+| Montage conditionnel de GA4 | `src/components/providers/analytics-provider.tsx` |
+| Bandeau | `src/components/ui/cookie-banner.tsx` |
+| Retrait du consentement (lien « Cookies », pied de page) | `src/components/ui/consent-preferences-button.tsx` |
+| Section 8 réécrite : GA4 nommé, finalité, 14 mois, retrait | `politique-confidentialite/page.tsx` |
+
+Choix de conception :
+- Le choix est conservé dans `localStorage`, non dans un cookie : mémoriser un refus ne doit pas
+  déposer l'objet même que l'utilisateur vient de refuser.
+- « Refuser » et « Accepter » ont le même poids visuel — un refus rendu plus difficile vicierait
+  le consentement.
+- Les signaux du mode consentement sont poussés **de façon synchrone** au clic, avant le rendu
+  qui monte GA4, pour ne pas dépendre de l'ordre entre les effets React et le téléchargement de
+  `gtag.js`. Les signaux publicitaires restent refusés en toutes circonstances.
+- `useSyncExternalStore` plutôt qu'un `useState` dans un effet : c'est le mécanisme prévu pour
+  lire un stockage externe sans écart d'hydratation, et la règle `react-hooks/set-state-in-effect`
+  rejetait l'autre approche.
+- Aucune mesure sur les previews, qui fausseraient les statistiques de production.
+
+Vérifié sur le serveur de production local, avec `NEXT_PUBLIC_GA_ID` défini : **zéro** requête
+vers `googletagmanager` ou `google-analytics` dans le HTML servi, et aucun appel `gtag(`.
+
+**Reste à valider à la main** (aucun navigateur disponible dans la session) : affichage du
+bandeau, chargement effectif de GA4 après clic sur « Accepter », absence de requête après
+« Refuser », persistance du choix et réouverture via le lien « Cookies ». Procédure : renseigner
+`NEXT_PUBLIC_GA_ID`, lancer `npm run dev`, puis observer l'onglet Réseau filtré sur
+`googletagmanager`.
+
 ---
 
 ## 7. Suivi d'avancement

@@ -4,6 +4,7 @@ import "./globals.css";
 import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
 import { MotionProvider } from "@/components/providers/motion-provider";
+import { AnalyticsProvider } from "@/components/providers/analytics-provider";
 import { JsonLd } from "@/components/seo/json-ld";
 import { siteConfig } from "@/lib/constants";
 import { isPreviewDeployment } from "@/lib/env";
@@ -99,6 +100,9 @@ export default function RootLayout({
             <Footer />
           </div>
         </MotionProvider>
+        {/* La mesure d'audience est écartée des previews, qui fausseraient les
+            statistiques de production. `gaId` absent, ni bandeau ni script. */}
+        <AnalyticsProvider gaId={isPreviewDeployment ? undefined : process.env.NEXT_PUBLIC_GA_ID} />
       </body>
     </html>
   );
