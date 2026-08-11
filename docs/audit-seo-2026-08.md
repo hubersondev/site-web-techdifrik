@@ -339,8 +339,17 @@ Le snippet officiel de Google, destiné au `<head>`, n'a **pas** été collé te
 déclenche au parsing du document, donc avant que le moindre choix ait pu être exprimé, ce qui
 aurait vidé de son sens le bandeau et contredit la politique de confidentialité. Le composant
 `GoogleTagManager` charge le même conteneur après hydratation, et seulement si le consentement
-est accordé. Le `<noscript>` du snippet n'a pas été repris non plus : sans JavaScript, aucun
-consentement ne peut être recueilli, donc aucune mesure ne doit partir.
+est accordé.
+
+Le `<noscript>` du snippet a en revanche été ajouté dans le `<body>` du layout racine, sur
+décision de l'équipe. Conséquence assumée : pour un navigateur sans JavaScript, le bandeau ne
+peut pas s'afficher, donc cet appel part **sans consentement**. La section 8 de la politique de
+confidentialité mentionne explicitement cette exception, afin que le texte reste exact. Il est
+également écarté des previews, comme le reste de la mesure d'audience.
+
+À surveiller : de nombreux robots n'exécutent pas JavaScript et déclencheront donc ce repli, ce
+qui peut gonfler les statistiques d'un trafic non humain. Si les chiffres paraissent aberrants,
+c'est la première piste à examiner.
 
 > **Attention au double comptage** : si le conteneur GTM contient déjà une balise GA4, laisser
 > `NEXT_PUBLIC_GA_ID` vide. Renseigner les deux ferait compter chaque page vue deux fois.

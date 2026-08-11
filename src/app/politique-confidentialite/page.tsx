@@ -165,7 +165,9 @@ export default function PolitiqueConfidentialitePage() {
                     et Google Analytics 4 uniquement si vous l&apos;acceptez, afin de mesurer la
                     fréquentation du site et d&apos;améliorer son contenu. Tant que vous n&apos;avez
                     pas accepté, aucun script Google n&apos;est chargé et aucune donnée ne lui est
-                    transmise. Conservation des données : 14 mois au maximum.
+                    transmise. Seule exception : si votre navigateur n&apos;exécute pas JavaScript,
+                    le recueil de votre choix devient impossible et un appel technique sans script
+                    est adressé à Google Tag Manager. Conservation des données : 14 mois au maximum.
                   </li>
                   <li>
                     <strong>Préférences :</strong> votre choix en matière de mesure d&apos;audience est

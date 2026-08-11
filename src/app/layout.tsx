@@ -90,6 +90,23 @@ export default function RootLayout({
   return (
     <html lang="fr">
       <body className={`${inter.variable} font-sans antialiased`}>
+        {/* Repli Google Tag Manager pour les navigateurs sans JavaScript.
+            À la différence du chargement piloté par <AnalyticsProvider>, cet appel
+            part sans consentement : sans JavaScript, le bandeau ne peut pas
+            s'afficher et aucun choix ne peut être recueilli. Écarté des previews,
+            comme le reste de la mesure d'audience. */}
+        {!isPreviewDeployment && (
+          <noscript>
+            <iframe
+              src={`https://www.googletagmanager.com/ns.html?id=${gtmContainerId}`}
+              title="Google Tag Manager"
+              height="0"
+              width="0"
+              style={{ display: "none", visibility: "hidden" }}
+            />
+          </noscript>
+        )}
+
         {/* Identité de l'entreprise, présente sur toutes les pages. Les schémas
             propres à chaque contenu (article, produit, FAQ) sont posés par les pages. */}
         <JsonLd data={[organizationLd, localBusinessLd]} />
